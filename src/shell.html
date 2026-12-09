@@ -29,9 +29,13 @@ body.idle #bar{opacity:.35}
 #qr-dock.light .qr-url{color:rgba(11,12,16,.58)}
 #qr-dock.off{opacity:0;transform:translateY(8px);pointer-events:none}
 
-/* 展会韩语实时字幕条（逐句动态滚动，单行/双行紧凑贴底，绝不遮挡正文与右下角二维码） */
-#sub{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:21;max-width:min(760px,calc(100vw - 380px));padding:8px 20px;border-radius:12px;background:rgba(8,10,18,.74);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:rgba(245,246,248,.95);font-size:clamp(13px,1.12vw,17px);line-height:1.45;text-align:center;letter-spacing:-.01em;word-break:keep-all;box-shadow:0 6px 24px rgba(0,0,0,.32);transition:opacity .35s ease,background .45s ease,color .45s ease,border-color .45s ease;pointer-events:none}
-#sub.light{background:rgba(255,255,255,.86);border-color:rgba(11,12,16,.11);color:rgba(11,12,16,.9);box-shadow:0 8px 24px rgba(11,12,16,.09)}
+/* 展会韩语实时字幕条（支持 S/M/L/XL 四档大屏字号，默认 M 档远距清晰易读，自动避让右下角二维码） */
+#sub{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:21;max-width:min(1080px,calc(100vw - 340px));padding:11px 26px;border-radius:16px;background:rgba(8,10,18,.8);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:rgba(248,249,252,.98);font-weight:600;font-size:clamp(22px,1.9vw,30px);line-height:1.42;text-align:center;letter-spacing:-.015em;word-break:keep-all;box-shadow:0 8px 32px rgba(0,0,0,.42);transition:opacity .35s ease,font-size .2s ease,padding .2s ease,background .45s ease,color .45s ease,border-color .45s ease;pointer-events:none}
+#sub.sz-s{font-size:clamp(16px,1.35vw,22px);padding:8px 20px;border-radius:12px}
+#sub.sz-m{font-size:clamp(22px,1.9vw,30px);padding:11px 26px;border-radius:16px}
+#sub.sz-l{font-size:clamp(28px,2.5vw,40px);padding:14px 30px;border-radius:18px;max-width:min(1180px,calc(100vw - 320px))}
+#sub.sz-xl{font-size:clamp(34px,3.1vw,50px);padding:16px 34px;border-radius:20px;max-width:min(1260px,calc(100vw - 300px))}
+#sub.light{background:rgba(255,255,255,.92);border-color:rgba(11,12,16,.13);color:rgba(11,12,16,.94);box-shadow:0 8px 28px rgba(11,12,16,.12)}
 #sub.off{opacity:0}
 #sub .sub-cd{display:inline-flex;align-items:center;gap:8px;font-weight:500}
 #sub .sub-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#FC4A55,#FFB045,#3BA9FE);box-shadow:0 0 10px rgba(255,176,69,.8)}
@@ -47,6 +51,7 @@ body.idle #ctrl-panel{opacity:0;transform:translateX(-50%) translateY(-10px)}
 .ctrl-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 #ctrl-panel button{appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(245,246,248,.9);font:500 11.5px/1 "Avenir Next","Helvetica Neue",system-ui,sans-serif;padding:6px 9px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .16s,color .16s,border-color .16s;white-space:nowrap}
 #ctrl-panel button:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26);color:#fff}
+#ctrl-panel button:disabled{opacity:.35;cursor:default;pointer-events:none}
 #ctrl-panel button.primary{background:linear-gradient(90deg,#FFFA6D,#FFB045);border-color:transparent;color:#0B0C10;font-weight:700;padding:6px 12px}
 
 /* 暂停后鼠标移开时，仅在右上角留一枚极简状态胶囊，不遮挡大屏画面 */
@@ -119,7 +124,9 @@ body.idle.paused #idle-pill{opacity:1;pointer-events:auto}
     <div class="ctrl-group">
       <button id="btn-replay" type="button">↻ Replay Voice</button>
       <button id="btn-mute" class="on" type="button">🔊 Voice</button>
-      <button id="btn-sub" class="on" type="button">CC Sub</button>
+      <button id="btn-sub" class="on" type="button">CC M</button>
+      <button id="btn-sub-dec" type="button" title="Smaller Subtitles">A-</button>
+      <button id="btn-sub-inc" type="button" title="Larger Subtitles">A+</button>
       <button id="btn-qr-jump" type="button">QR Mode</button>
       <button id="btn-fs" type="button">⛶ Full</button>
     </div>

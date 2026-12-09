@@ -92,9 +92,20 @@ const Deck = (() => {
     btnAuto: $('#btn-auto'), btnNext: $('#btn-next'), btnNextCh: $('#btn-next-ch'),
     btnRestart: $('#btn-restart'), btnReplay: $('#btn-replay'),
     btnMute: $('#btn-mute'), btnSub: $('#btn-sub'),
+    btnSubDec: $('#btn-sub-dec'), btnSubInc: $('#btn-sub-inc'),
     btnQrJump: $('#btn-qr-jump'), btnFs: $('#btn-fs'),
     btnResumeInline: $('#btn-resume-inline'), idlePill: $('#idle-pill'),
   };
+  const SUB_SIZES = [
+    { key: 's',  label: 'S',  maxLen: 56 },
+    { key: 'm',  label: 'M',  maxLen: 46 },
+    { key: 'l',  label: 'L',  maxLen: 36 },
+    { key: 'xl', label: 'XL', maxLen: 28 },
+  ];
+  let subSizeIdx = (() => {
+    try { const v = parseInt(localStorage.getItem('w2a_sub_sz'), 10); return (v >= 0 && v < 4) ? v : 1; } catch (_) { return 1; }
+  })();
+  let lastSubText = '', lastSubProg = 0;
   let showNotes = false, showSub = true, hasStarted = false;
   let autoMode = false, muted = false, audioUnlocked = false, qrHoldMode = false;
   let pausedClipKey = null, wakeLock = null;
@@ -111,23 +122,38 @@ const Deck = (() => {
 
   function splitSentences(text) {
     if (!text) return [''];
-    const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
+    const maxLen = SUB_SIZES[subSizeIdx].maxLen;
+    const parts = text.match(/[^.!?,]+[.!?,]*/g) || [text];
     const out = [];
     for (const raw of parts) {
       const s = raw.trim();
       if (!s) continue;
-      if (out.length && out[out.length - 1].length + s.length <= 54) out[out.length - 1] += ' ' + s;
+      if (out.length && out[out.length - 1].length + s.length + 1 <= maxLen) out[out.length - 1] += ' ' + s;
       else out.push(s);
     }
     return out.length ? out : [text];
   }
   function setSyncedSub(text, progress) {
+    lastSubText = text || '';
+    lastSubProg = progress || 0;
     if (!ui.sub) return;
     const chunks = splitSentences(text);
     const total = chunks.reduce((a, c) => a + c.length, 0) || 1;
     let target = sat(progress) * total, acc = 0, pick = chunks[0];
     for (const c of chunks) { acc += c.length; pick = c; if (target <= acc) break; }
     if (ui.sub.textContent !== pick) ui.sub.textContent = pick;
+  }
+  function applySubSize() {
+    if (!ui.sub) return;
+    SUB_SIZES.forEach((s, i) => ui.sub.classList.toggle('sz-' + s.key, i === subSizeIdx));
+    try { localStorage.setItem('w2a_sub_sz', String(subSizeIdx)); } catch (_) {}
+    if (lastSubText) setSyncedSub(lastSubText, lastSubProg);
+    updateCtrlUI();
+  }
+  function changeSubSize(delta) {
+    subSizeIdx = Math.max(0, Math.min(SUB_SIZES.length - 1, subSizeIdx + delta));
+    if (!showSub) showSub = true;
+    applySubSize();
   }
 
   const player = new Audio();
@@ -216,9 +242,11 @@ const Deck = (() => {
       ui.btnMute.classList.toggle('warn', muted);
     }
     if (ui.btnSub) {
-      ui.btnSub.textContent = showSub ? 'CC Sub' : 'CC Off';
+      ui.btnSub.textContent = showSub ? 'CC ' + SUB_SIZES[subSizeIdx].label : 'CC Off';
       ui.btnSub.classList.toggle('on', showSub);
     }
+    if (ui.btnSubDec) ui.btnSubDec.disabled = subSizeIdx <= 0;
+    if (ui.btnSubInc) ui.btnSubInc.disabled = subSizeIdx >= SUB_SIZES.length - 1;
     if (ui.btnQrJump) {
       ui.btnQrJump.textContent = qrHoldMode ? '✓ QR Mode' : 'QR Mode';
       ui.btnQrJump.classList.toggle('on', qrHoldMode);
@@ -599,6 +627,9 @@ const Deck = (() => {
     if (ui.btnReplay) ui.btnReplay.onclick = () => { hasStarted = true; replayCurrentVoice(); };
     if (ui.btnMute) ui.btnMute.onclick = () => setMuted(!muted);
     if (ui.btnSub) ui.btnSub.onclick = () => { showSub = !showSub; updateCtrlUI(); };
+    if (ui.btnSubDec) ui.btnSubDec.onclick = () => changeSubSize(-1);
+    if (ui.btnSubInc) ui.btnSubInc.onclick = () => changeSubSize(1);
+    applySubSize();
     if (ui.btnQrJump) ui.btnQrJump.onclick = () => { hasStarted = true; qrHoldMode ? setAutoMode(true) : showQrHold(); };
     if (ui.btnFs) ui.btnFs.onclick = () => toggleFullscreen();
     if (ui.btnResumeInline) ui.btnResumeInline.onclick = () => setAutoMode(true);
