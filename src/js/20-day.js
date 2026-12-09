@@ -13,7 +13,7 @@ const RING = (() => {
   const tile = 50 * k, off = (51.5 - 25) * k;
   return { rb, k, Rm, tile, T: [off, 0, off] };
 })();
-const LOGO_BOX = { x: 422, y: 445, h: 190 };
+const LOGO_BOX = { x: 483, y: 445, h: 190 };
 const MASK = Pass('mask', `
 uniform vec2 uRes,uOff; uniform float uS,uK,uStar; uniform vec4 uBox; uniform vec3 uBg;
 float star(vec2 p,float r){ p=abs(p)/r; return pow(p.x,.62)+pow(p.y,.62)-1.; }

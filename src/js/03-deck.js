@@ -1,5 +1,5 @@
 /* ============================================================
-   放映：场景的生命周期、翻页、转场调度、讲稿与目录 + 展会自动循环与韩语 TTS 音画同步
+   放映：场景的生命周期、翻页、转场调度、讲稿与目录 + 展会自动循环、英文现场控制、暂停续播、章节直跳、防息屏
    每个场景都是「时间的函数」：S.t 是进入后过去的秒数，
    S.since(b) 是第 b 步触发后过去的秒数。没有任何状态靠墙上时钟。
    ============================================================ */
@@ -7,13 +7,23 @@ const SCENES = [];
 const SCENE_RT = RT({ hdr: true, msaa: true });
 const RT_A = RT({}), RT_B = RT({});
 
+const CHAPTER_EN = {
+  cover:  'Wild Future',
+  curve:  'The Curve',
+  double: '15 More Doublings',
+  climb:  'Four Forces',
+  way:    'The Way',
+  origin: 'One Page',
+  crowd:  'Community',
+  lights: 'Join WaytoAGI',
+};
+
 function scene(def) {
   const S = {
     def, id: def.id, title: def.title, beats: def.beats || 1, t: 0, dt: 0, beat: 0, beatAt: [0], texts: [], cam: Camera(),
     post: Object.assign({}, Post.DEF),
     since: (b) => S.t - (S.beatAt[b] == null ? Infinity : S.beatAt[b]),
     k: (b, delay, dur, ease) => (ease || E.io)(sat((S.since(b) - (delay || 0)) / (dur || 1))),
-    /* 注册一段文字。on: 第几步出现（或 [起, 止]），delay: 出现前等几秒 */
     text: (str, o) => { const t = Txt(str, o); t.vis = false; t.tIn = 0; t.tOut = -1e9; S.texts.push(t); return t; },
     enter: (settled, beat) => {
       S.beat = beat || 0; S.t = settled ? 200 : 0; S.beatAt = [];
@@ -77,12 +87,26 @@ const Deck = (() => {
     notes: $('#notes'), index: $('#index'), bar: $('#bar'), hint: $('#hint'),
     qrDock: $('#qr-dock'), sub: $('#sub'), ctrl: $('#ctrl'),
     startOverlay: $('#start-overlay'), unmuteBanner: $('#unmute-banner'),
-    btnAuto: $('#btn-auto'), btnMute: $('#btn-mute'), btnSub: $('#btn-sub'),
-    btnFs: $('#btn-fs'), btnIdx: $('#btn-idx'),
+    pauseBadge: $('#pause-badge'),
+    btnPos: $('#btn-pos'), btnPrevCh: $('#btn-prev-ch'), btnPrev: $('#btn-prev'),
+    btnAuto: $('#btn-auto'), btnNext: $('#btn-next'), btnNextCh: $('#btn-next-ch'),
+    btnRestart: $('#btn-restart'), btnQrJump: $('#btn-qr-jump'),
+    btnMute: $('#btn-mute'), btnSub: $('#btn-sub'), btnFs: $('#btn-fs'), btnIdx: $('#btn-idx'),
   };
-  let showNotes = false, showSub = true, numBuf = '';
-  let autoMode = false, muted = false, audioUnlocked = false;
+  let showNotes = false, showSub = true, hasStarted = false;
+  let autoMode = false, muted = false, audioUnlocked = false, qrHoldMode = false;
+  let pausedClipKey = null, wakeLock = null;
   let playToken = 0, leadTimer = 0, holdTimer = 0, safetyTimer = 0, cdInterval = 0, subInterval = 0;
+
+  /* 屏幕防休眠（Wake Lock API）：展会大屏全天不息屏 */
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (_) {}
+  }
 
   /* 按句子拆分长段讲解稿，随音频进度逐句展示，保持字幕永远只有 1~2 行、不遮挡主画面 */
   function splitSentences(text) {
@@ -142,50 +166,84 @@ const Deck = (() => {
     clearInterval(subInterval); subInterval = 0;
   }
 
-  function stopAudio() {
+  function stopAudio(preservePosition) {
     clearTimers();
     playToken++;
     player.onloadedmetadata = null;
     player.onended = null;
     player.onerror = null;
-    try { player.pause(); player.currentTime = 0; } catch (_) {}
+    try {
+      player.pause();
+      if (!preservePosition) {
+        player.currentTime = 0;
+        pausedClipKey = null;
+      }
+    } catch (_) {}
+  }
+
+  function isLightScene() {
+    return cur && (cur.id === 'way' || cur.id === 'origin' || cur.id === 'crowd' || (cur.id === 'climb' && cur.beat >= 5));
   }
 
   function updateCtrlUI() {
+    const overlayOpen = ui.startOverlay && !ui.startOverlay.classList.contains('off');
+    document.body.classList.toggle('paused', hasStarted && !autoMode && !overlayOpen);
     if (ui.btnAuto) {
-      ui.btnAuto.textContent = autoMode ? '⏸ 일시정지' : '▶ 자동재생';
+      ui.btnAuto.textContent = autoMode ? '⏸ Pause' : '▶ Play';
       ui.btnAuto.classList.toggle('on', autoMode);
     }
     if (ui.btnMute) {
-      ui.btnMute.textContent = muted ? '🔇 음소거' : '🔊 음성';
+      ui.btnMute.textContent = muted ? '🔇' : '🔊';
       ui.btnMute.classList.toggle('on', !muted);
     }
-    if (ui.btnSub) {
-      ui.btnSub.classList.toggle('on', showSub);
+    if (ui.btnSub) ui.btnSub.classList.toggle('on', showSub);
+    if (ui.btnQrJump) ui.btnQrJump.classList.toggle('on', qrHoldMode);
+    if (ui.btnPos && cur) {
+      const ch = String(idx + 1).padStart(2, '0') + '/' + String(SCENES.length).padStart(2, '0');
+      ui.btnPos.textContent = cur.beats > 1 ? ch + ' · ' + (cur.beat + 1) + '/' + cur.beats : ch;
+    }
+    if (ui.pauseBadge) {
+      const showPause = hasStarted && !autoMode && !overlayOpen;
+      ui.pauseBadge.hidden = !showPause;
+      ui.pauseBadge.classList.toggle('light', !!isLightScene());
+      ui.pauseBadge.textContent = qrHoldMode
+        ? 'QR MODE · Click to Resume Loop'
+        : '⏸ PAUSED · Click to Resume';
     }
     if (ui.sub) {
       const hasNote = cur && cur.def.notes && cur.def.notes[Math.min(cur.beat, cur.def.notes.length - 1)];
-      ui.sub.classList.toggle('off', !showSub || !hasNote || (ui.startOverlay && !ui.startOverlay.classList.contains('off')));
+      ui.sub.classList.toggle('off', !showSub || !hasNote || overlayOpen || qrHoldMode);
+    }
+    /* 更新目录里的高亮状态 */
+    if (ui.index) {
+      ui.index.querySelectorAll('li').forEach((li, i) => {
+        li.classList.toggle('cur', i === idx);
+        const tag = li.querySelector('.idx-tag');
+        if (tag) tag.hidden = i !== idx;
+      });
     }
   }
 
-  function scheduleCurrentBeat(immediate) {
-    stopAudio();
+  function scheduleCurrentBeat(immediate, resumePaused) {
+    const key = cur ? clipKey(cur, cur.beat) : '';
+    const canResume = !!(resumePaused && pausedClipKey === key && !muted && player.src && !player.ended && player.currentTime > 0);
+    stopAudio(canResume);
     if (!autoMode || !cur) return;
     const tok = ++playToken;
     const S = cur, b = S.beat;
     const cfg = timingOf(S, b);
     const beatStartMs = performance.now();
     const noteTxt = (S.def.notes && S.def.notes[Math.min(b, S.def.notes.length - 1)]) || '';
-    setSyncedSub(noteTxt, 0);
+    if (!canResume) setSyncedSub(noteTxt, 0);
     preloadNext();
 
     const finishBeat = () => {
       if (tok !== playToken || !autoMode) return;
+      pausedClipKey = null;
       clearTimeout(safetyTimer); safetyTimer = 0;
       clearInterval(subInterval); subInterval = 0;
       const elapsed = (performance.now() - beatStartMs) / 1000;
-      const waitMin = Math.max(0, cfg.min - elapsed);
+      const waitMin = canResume ? 0 : Math.max(0, cfg.min - elapsed);
       const totalHold = waitMin + cfg.hold;
 
       /* 结尾页 lights-1：播完语音后静停 15 秒，底部字幕温柔倒计时提示扫码 */
@@ -209,14 +267,13 @@ const Deck = (() => {
       }, Math.max(200, totalHold * 1000));
     };
 
-    /* 无论网络或音频状态如何，设置安全兜底定时器，绝不卡死在某一帧；音频元数据加载后按真实时长动态刷新 */
     const armSafety = (sec) => {
       clearTimeout(safetyTimer);
       safetyTimer = setTimeout(() => {
         if (tok === playToken && autoMode) finishBeat();
       }, sec * 1000);
     };
-    const leadDelay = immediate ? 0 : cfg.lead;
+    const leadDelay = (immediate || canResume) ? 0 : cfg.lead;
     armSafety(Math.max(cfg.min + 10, 48) + leadDelay);
 
     const startPlayback = () => {
@@ -232,16 +289,21 @@ const Deck = (() => {
         holdTimer = setTimeout(() => finishBeat(), estDur * 1000);
         return;
       }
-      const url = clipUrl(S, b);
       player.muted = false;
       player.volume = 1.0;
       player.playbackRate = 1.05;
-      player.src = url;
+      if (!canResume) {
+        player.src = clipUrl(S, b);
+      }
+      pausedClipKey = null;
       player.onloadedmetadata = () => {
         if (tok === playToken && isFinite(player.duration) && player.duration > 0) {
-          armSafety(Math.max(cfg.min, player.duration / player.playbackRate) + 8);
+          armSafety(Math.max(cfg.min, (player.duration - player.currentTime) / player.playbackRate) + 8);
         }
       };
+      if (canResume && isFinite(player.duration) && player.duration > 0) {
+        armSafety(Math.max(2, (player.duration - player.currentTime) / player.playbackRate) + 8);
+      }
       player.onended = () => finishBeat();
       player.onerror = () => {
         const estDur = Math.max(cfg.min, Math.min(24, noteTxt.length * 0.145));
@@ -279,7 +341,7 @@ const Deck = (() => {
       }
     };
 
-    if (immediate) startPlayback();
+    if (immediate || canResume) startPlayback();
     else leadTimer = setTimeout(startPlayback, leadDelay * 1000);
   }
 
@@ -288,11 +350,10 @@ const Deck = (() => {
     if (cur.beat < cur.beats - 1) {
       cur.setBeat(cur.beat + 1);
       sync();
-      scheduleCurrentBeat();
+      scheduleCurrentBeat(false, false);
     } else if (idx < SCENES.length - 1) {
       go(idx + 1, 0, 'next');
     } else {
-      /* 最后一幕结束 → 平滑淡出回到第 1 场，无限循环 */
       go(0, 0, 'loop');
     }
   }
@@ -340,8 +401,8 @@ const Deck = (() => {
     const n = cur.def.notes || [];
     const noteText = n[Math.min(cur.beat, n.length - 1)] || '';
     ui.notes.querySelector('p').textContent = noteText;
-    ui.notes.querySelector('span').textContent = (idx + 1) + ' / ' + SCENES.length + ' · ' + cur.title + (cur.beats > 1 ? ' · ' + (cur.beat + 1) + '/' + cur.beats : '');
-    const isLight = (cur.id === 'way' || cur.id === 'origin' || cur.id === 'crowd' || (cur.id === 'climb' && cur.beat >= 5));
+    ui.notes.querySelector('span').textContent = (idx + 1) + ' / ' + SCENES.length + ' · ' + (CHAPTER_EN[cur.id] || cur.title) + (cur.beats > 1 ? ' · ' + (cur.beat + 1) + '/' + cur.beats : '');
+    const isLight = isLightScene();
     const isEndingBigQR = (cur.id === 'lights' && cur.beat >= 1);
     if (ui.qrDock) {
       ui.qrDock.classList.toggle('light', isLight);
@@ -354,10 +415,13 @@ const Deck = (() => {
     }
     updateCtrlUI();
   }
-  /* 跳到第 i 个场景。how: 'next' / 'loop' 带转场从头进，其余直接落在稳定状态 */
+
+  /* 跳到第 i 个场景。how: 'next' / 'loop' 带转场从头进，'restart' 从头播动画，其余直接落在稳定状态 */
   function go(i, beat, how, immediateAudio) {
-    i = Math.max(0, Math.min(SCENES.length - 1, i));
+    i = ((i % SCENES.length) + SCENES.length) % SCENES.length;
     const S = SCENES[i], from = cur;
+    if (S.id !== 'lights' || (beat || 0) < 1) qrHoldMode = false;
+    pausedClipKey = null;
     if ((how === 'next' || how === 'loop') && from && from !== S) {
       const d = how === 'loop' ? { mode: TX.fade, dur: 1.6 } : (S.def.tx || { mode: TX.fade, dur: 1 });
       tx = { from, mode: d.mode, dur: d.dur || 1.2, col: d.col, c: d.c, p: 0 };
@@ -370,40 +434,97 @@ const Deck = (() => {
       S.enter(true, beat == null ? 0 : Math.min(beat, S.beats - 1));
     }
     cur = S; idx = i; sync();
-    if (autoMode) scheduleCurrentBeat(!!immediateAudio);
+    if (autoMode) scheduleCurrentBeat(!!immediateAudio, false);
+    else stopAudio(false);
   }
+
   function next() {
     if (tx) { tx = null; return; }
-    if (cur.beat < cur.beats - 1) { cur.setBeat(cur.beat + 1); sync(); if (autoMode) scheduleCurrentBeat(); }
-    else if (idx < SCENES.length - 1) go(idx + 1, 0, 'next');
-    else go(0, 0, 'loop');
+    qrHoldMode = false;
+    if (cur.beat < cur.beats - 1) { cur.setBeat(cur.beat + 1); sync(); if (autoMode) scheduleCurrentBeat(true, false); else stopAudio(false); }
+    else if (idx < SCENES.length - 1) go(idx + 1, 0, 'next', true);
+    else go(0, 0, 'loop', true);
   }
   function prev() {
     if (tx) { tx = null; }
-    if (cur.beat > 0) { cur.setBeat(cur.beat - 1); sync(); if (autoMode) scheduleCurrentBeat(); }
-    else if (idx > 0) go(idx - 1, SCENES[idx - 1].beats - 1);
+    qrHoldMode = false;
+    if (cur.beat > 0) { cur.setBeat(cur.beat - 1); sync(); if (autoMode) scheduleCurrentBeat(true, false); else stopAudio(false); }
+    else go(idx > 0 ? idx - 1 : SCENES.length - 1, SCENES[idx > 0 ? idx - 1 : SCENES.length - 1].beats - 1, 'jump', true);
   }
+  function prevChapter() {
+    qrHoldMode = false;
+    go(idx - 1, 0, 'restart', true);
+  }
+  function nextChapter() {
+    qrHoldMode = false;
+    go(idx + 1, 0, 'next', true);
+  }
+  function jumpChapter(i) {
+    qrHoldMode = false;
+    go(i, 0, 'restart', true);
+  }
+  function showQrHold() {
+    /* 展会一键接待模式：秒跳结尾超大二维码页并暂停，方便现场观众从容扫码 */
+    qrHoldMode = true;
+    autoMode = false;
+    stopAudio(false);
+    go(SCENES.length - 1, SCENES[SCENES.length - 1].beats - 1, 'jump', false);
+    updateCtrlUI();
+  }
+  function replayCurrentVoice() {
+    if (!cur) return;
+    qrHoldMode = false;
+    muted = false;
+    if (!autoMode) {
+      /* 即使在手动暂停模式下，按 R 也可单独重播本步语音 */
+      stopAudio(false);
+      player.muted = false;
+      player.volume = 1.0;
+      player.playbackRate = 1.05;
+      player.src = clipUrl(cur, cur.beat);
+      player.play().catch(() => {});
+    } else {
+      scheduleCurrentBeat(true, false);
+    }
+    updateCtrlUI();
+  }
+
   function toggle(el, on) { el.hidden = on == null ? !el.hidden : !on; }
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen && document.exitFullscreen();
     else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
   }
   function startExhibition(wantFullscreen) {
+    hasStarted = true;
+    qrHoldMode = false;
     if (ui.startOverlay) ui.startOverlay.classList.add('off');
     if (ui.hint) ui.hint.classList.add('off');
     if (ui.unmuteBanner) ui.unmuteBanner.hidden = true;
     if (wantFullscreen) toggleFullscreen();
+    requestWakeLock();
     muted = false;
     autoMode = true;
     updateCtrlUI();
-    /* 在用户点击手势的同一同步调用栈内直接触发 player.play()，永久解锁 Safari/Chrome 音频策略 */
     go(0, 0, 'restart', true);
   }
   function setAutoMode(on) {
+    hasStarted = true;
     autoMode = !!on;
-    updateCtrlUI();
-    if (autoMode) scheduleCurrentBeat(true);
-    else stopAudio();
+    if (autoMode) {
+      qrHoldMode = false;
+      requestWakeLock();
+      updateCtrlUI();
+      scheduleCurrentBeat(true, true);
+    } else {
+      /* 真正暂停：保留音频当前播放位置，下次点 Play 无缝续播 */
+      if (cur && player.src && !player.ended && player.currentTime > 0) {
+        pausedClipKey = clipKey(cur, cur.beat);
+        stopAudio(true);
+      } else {
+        stopAudio(false);
+      }
+      updateCtrlUI();
+    }
   }
   function setMuted(m) {
     muted = !!m;
@@ -411,14 +532,22 @@ const Deck = (() => {
     updateCtrlUI();
     if (muted) {
       try { player.pause(); } catch (_) {}
-      if (autoMode) scheduleCurrentBeat(false);
+      if (autoMode) scheduleCurrentBeat(false, false);
     } else if (autoMode) {
-      scheduleCurrentBeat(true);
+      scheduleCurrentBeat(true, false);
     }
   }
   function buildIndex() {
     const ol = ui.index.querySelector('ol'); ol.innerHTML = '';
-    SCENES.forEach((S, i) => { const li = document.createElement('li'); li.textContent = S.title; li.onclick = () => { go(i, 0, 'restart'); toggle(ui.index, false); }; ol.appendChild(li); });
+    SCENES.forEach((S, i) => {
+      const li = document.createElement('li');
+      const en = CHAPTER_EN[S.id] || S.title;
+      li.innerHTML = '<span class="idx-num">' + String(i + 1).padStart(2, '0') + '</span>'
+        + '<span class="idx-body"><span class="idx-en">' + en + ' <span class="idx-tag" hidden>Playing</span></span>'
+        + '<span class="idx-ko">' + S.title + '</span></span>';
+      li.onclick = () => { hasStarted = true; jumpChapter(i); toggle(ui.index, false); };
+      ol.appendChild(li);
+    });
   }
   function key(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -428,20 +557,22 @@ const Deck = (() => {
       return;
     }
     if (!ui.index.hidden && k !== 'Escape' && k !== 'o' && k !== 'O') return;
-    if (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowDown') { next(); e.preventDefault(); }
-    else if (k === ' ') { next(); e.preventDefault(); }
+    if (k === ' ' || k === 'p' || k === 'P' || k === 'a' || k === 'A') { setAutoMode(!autoMode); e.preventDefault(); }
+    else if ((k === 'ArrowRight' && e.shiftKey) || k === ']') { nextChapter(); e.preventDefault(); }
+    else if ((k === 'ArrowLeft' && e.shiftKey) || k === '[') { prevChapter(); e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowDown' || k === 'Enter') { next(); e.preventDefault(); }
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp' || k === 'Backspace') { prev(); e.preventDefault(); }
-    else if (k === 'Home') go(0, 0, 'restart');
-    else if (k === 'End') go(SCENES.length - 1, 0, 'restart');
+    else if (k === 'Home') { jumpChapter(0); e.preventDefault(); }
+    else if (k === 'End') { jumpChapter(SCENES.length - 1); e.preventDefault(); }
+    else if (k === 'q' || k === 'Q') { showQrHold(); e.preventDefault(); }
+    else if (k === 'r' || k === 'R') { replayCurrentVoice(); e.preventDefault(); }
     else if (k === 'f' || k === 'F') toggleFullscreen();
-    else if (k === 'a' || k === 'A') setAutoMode(!autoMode);
     else if (k === 'm' || k === 'M') setMuted(!muted);
     else if (k === 'c' || k === 'C') { showSub = !showSub; updateCtrlUI(); }
     else if (k === 'n' || k === 'N') { showNotes = !showNotes; toggle(ui.notes, showNotes); }
     else if (k === 'o' || k === 'O') toggle(ui.index);
     else if (k === 'Escape') { toggle(ui.index, false); }
-    else if (/^[0-9]$/.test(k)) { numBuf += k; }
-    else if (k === 'Enter') { if (numBuf) { go(parseInt(numBuf, 10) - 1, 0, 'restart'); numBuf = ''; } else next(); }
+    else if (/^[1-8]$/.test(k)) { jumpChapter(parseInt(k, 10) - 1); }
   }
   function start() {
     fitView();
@@ -456,30 +587,51 @@ const Deck = (() => {
     go(m ? parseInt(m[1], 10) - 1 : 0, m && m[2] ? parseInt(m[2], 10) : 0, m ? 'jump' : 'first');
     if (!m) cur.enter(false, 0);
 
-    /* 启动入口与控制栏事件 */
+    /* 启动入口与英文控制栏事件 */
     const bFs = $('#btn-start-fs'), bWin = $('#btn-start-win');
     if (bFs) bFs.onclick = () => startExhibition(true);
     if (bWin) bWin.onclick = () => startExhibition(false);
+    if (ui.btnPos) ui.btnPos.onclick = () => toggle(ui.index);
+    if (ui.btnPrevCh) ui.btnPrevCh.onclick = () => { hasStarted = true; prevChapter(); };
+    if (ui.btnPrev) ui.btnPrev.onclick = () => { hasStarted = true; prev(); };
     if (ui.btnAuto) ui.btnAuto.onclick = () => setAutoMode(!autoMode);
+    if (ui.btnNext) ui.btnNext.onclick = () => { hasStarted = true; next(); };
+    if (ui.btnNextCh) ui.btnNextCh.onclick = () => { hasStarted = true; nextChapter(); };
+    if (ui.btnRestart) ui.btnRestart.onclick = () => { hasStarted = true; jumpChapter(0); };
+    if (ui.btnIdx) ui.btnIdx.onclick = () => toggle(ui.index);
+    if (ui.btnQrJump) ui.btnQrJump.onclick = () => { hasStarted = true; qrHoldMode ? setAutoMode(true) : showQrHold(); };
     if (ui.btnMute) ui.btnMute.onclick = () => setMuted(!muted);
     if (ui.btnSub) ui.btnSub.onclick = () => { showSub = !showSub; updateCtrlUI(); };
     if (ui.btnFs) ui.btnFs.onclick = () => toggleFullscreen();
-    if (ui.btnIdx) ui.btnIdx.onclick = () => toggle(ui.index);
+    if (ui.pauseBadge) ui.pauseBadge.onclick = () => setAutoMode(true);
     if (ui.unmuteBanner) ui.unmuteBanner.onclick = () => setMuted(false);
 
-    /* 支持 ?autostart=1 或 ?kiosk=1 直接跳过遮罩自动循环播放 */
+    const idxRestart = $('#idx-restart'), idxQr = $('#idx-qr'), idxClose = $('#idx-close');
+    if (idxRestart) idxRestart.onclick = () => { hasStarted = true; toggle(ui.index, false); jumpChapter(0); };
+    if (idxQr) idxQr.onclick = () => { hasStarted = true; toggle(ui.index, false); showQrHold(); };
+    if (idxClose) idxClose.onclick = () => toggle(ui.index, false);
+
     if (params.get('autostart') === '1' || params.get('kiosk') === '1') {
+      hasStarted = true;
       if (ui.startOverlay) ui.startOverlay.classList.add('off');
+      if (ui.hint) ui.hint.classList.add('off');
+      requestWakeLock();
       autoMode = true;
       muted = false;
       updateCtrlUI();
-      scheduleCurrentBeat();
+      scheduleCurrentBeat(true, false);
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && autoMode) requestWakeLock();
+    });
 
     addEventListener('keydown', key);
     let idle = 0;
-    const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2200); };
-    addEventListener('mousemove', wake); wake();
+    const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2500); };
+    addEventListener('mousemove', wake);
+    addEventListener('touchstart', wake, { passive: true });
+    wake();
     cv.addEventListener('click', (e) => {
       if (ui.unmuteBanner && !ui.unmuteBanner.hidden) { setMuted(false); return; }
       const x = e.clientX / innerWidth;
@@ -493,8 +645,7 @@ const Deck = (() => {
     setTimeout(() => ui.hint.classList.add('off'), 5000);
     started = true; last = performance.now(); requestAnimationFrame(loop);
   }
-  /* 给验证用：不依赖 rAF，手动把时间往前推再画一帧 */
   function advance(sec) { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) step(1 / 60); render(); return info(); }
-  function info() { return { scene: idx + 1, id: cur.id, beat: cur.beat, beats: cur.beats, t: +cur.t.toFixed(2), tx: tx ? +tx.p.toFixed(2) : null, w: VIEW.w, h: VIEW.h, autoMode, muted }; }
-  return { start, go, next, prev, advance, info, render, startExhibition, setAutoMode, setMuted, get cur() { return cur; }, get tx() { return tx; } };
+  function info() { return { scene: idx + 1, id: cur.id, beat: cur.beat, beats: cur.beats, t: +cur.t.toFixed(2), tx: tx ? +tx.p.toFixed(2) : null, w: VIEW.w, h: VIEW.h, autoMode, muted, qrHoldMode }; }
+  return { start, go, next, prev, prevChapter, nextChapter, jumpChapter, showQrHold, replayCurrentVoice, advance, info, render, startExhibition, setAutoMode, setMuted, get cur() { return cur; }, get tx() { return tx; } };
 })();

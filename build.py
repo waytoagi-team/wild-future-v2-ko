@@ -50,9 +50,9 @@ def main():
     loc = js.count("\n") + shell.count("\n") + 2
     tokens = {
         "ICON": uri(asset_path("icon-darktile.svg", "icon-darktile.svg")),
-        "LOGO_CN_DARK": uri(asset_path("logo-cn-dark.svg", "trimmed/logo-cn-dark.svg")),
-        "LOGO_CN_LIGHT": uri(asset_path("logo-cn-light.svg", "trimmed/logo-cn-light.svg")),
-        "LOGO_CN_LIGHT_DARKICON": uri(asset_path("logo-cn-light-darkicon.svg", "trimmed/logo-cn-light-darkicon.svg")),
+        "LOGO_EN_DARK": uri(asset_path("logo-en-darkbg.svg", "trimmed/logo-en-darkbg.svg")),
+        "LOGO_EN_LIGHT": uri(asset_path("logo-en-lightbg.svg", "trimmed/logo-en-lightbg.svg")),
+        "LOGO_EN_LIGHT_DARKICON": uri(asset_path("logo-en-lightbg-darkicon.svg", "trimmed/logo-en-lightbg-darkicon.svg")),
         "QR": qr_uri(SITE, "0B0C10", "FFFFFF"),
         "LOC": "{:,}".format(loc),
     }

@@ -6,7 +6,7 @@
 const $ = (s) => document.querySelector(s);
 const cv = $('#stage');
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-if (!gl) { $('#load').textContent = '这台设备的浏览器不支持 WebGL2，请换用新版 Chrome 或 Safari。'; throw new Error('no webgl2'); }
+if (!gl) { $('#load').textContent = 'WebGL2 is required. Please use the latest Chrome or Safari.'; throw new Error('no webgl2'); }
 const HAS_F16 = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
 gl.getExtension('OES_texture_float_linear');
 const ANISO = gl.getExtension('EXT_texture_filter_anisotropic');
