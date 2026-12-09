@@ -156,7 +156,7 @@ scene({
     S.text('하지만 누구도\n{r:혼자 갈 필요는} 없습니다.', H({ x: 146, y: 180 + 115 * 1.25, size: 96, on: 0, delay: 3.2 }));
     S.text('등불 하나하나는, 당신보다 조금 먼저 출발한 사람입니다.', P({ x: 152, y: 710, size: 36, on: 0, delay: 5.0 }));
     S.text('함께 출발합시다.', H({ x: 146, y: 250, size: 124, on: 1, delay: 0.4 }));
-    S.text('waytoagi.com', NUM({ x: 150, y: 640, size: 54, w: 500, track: 0.02, on: 1, delay: 1.8 }));
+    S.text('waytoagi.com/en', NUM({ x: 150, y: 640, size: 54, w: 500, track: 0.02, on: 1, delay: 1.8 }));
     S.text('감사합니다 · WaytoAGI', TAG({ x: 152, y: 972, on: 1, delay: 2.4 }));
     S.text('이 프레젠테이션의 모든 프레임은 실시간 WebGL로 렌더링됩니다 (' + ASSET.loc + '줄 코드).', NOTE({ x: 1770, y: 984, align: 'r', on: 1, delay: 3.4 }));
   },

@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
 ASSETS = SRC / "assets"
 LOGO = ROOT.parent / "brand" / "waytoagi-logo"
-SITE = "https://www.waytoagi.com"
+SITE = "https://www.waytoagi.com/en"
 
 
 def asset_path(rel_asset, rel_brand):

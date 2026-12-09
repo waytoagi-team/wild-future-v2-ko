@@ -26,12 +26,21 @@ body.idle #bar{opacity:0}
 #index li{counter-increment:n;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.09);cursor:pointer;font-size:19px;display:flex;gap:16px;align-items:baseline}
 #index li::before{content:counter(n,decimal-leading-zero);font-size:12px;color:rgba(245,246,248,.4);font-variant-numeric:tabular-nums}
 #index li:hover{color:#FFFA6D}
+#qr-dock{position:fixed;right:26px;bottom:26px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 10px 9px;border-radius:14px;background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .55s ease,transform .55s ease,background .45s ease,border-color .45s ease;pointer-events:auto}
+#qr-dock img{width:108px;height:108px;display:block;border-radius:8px;background:#fff}
+#qr-dock .qr-title{font-size:11px;font-weight:600;letter-spacing:.04em;color:#F5F6F8;line-height:1.2;white-space:nowrap}
+#qr-dock .qr-url{font-size:10px;letter-spacing:.02em;color:rgba(245,246,248,.62);line-height:1.1;white-space:nowrap}
+#qr-dock.light{background:rgba(255,255,255,.86);border-color:rgba(11,12,16,.12);box-shadow:0 8px 24px rgba(11,12,16,.1)}
+#qr-dock.light .qr-title{color:#0B0C10}
+#qr-dock.light .qr-url{color:rgba(11,12,16,.58)}
+#qr-dock.off{opacity:0;transform:translateY(8px);pointer-events:none}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <canvas id="stage" tabindex="0" aria-label="프레젠테이션: 앞으로 정말 미친 일이 벌어집니다"></canvas>
 <div id="bar"></div>
+<div id="qr-dock" aria-label="WaytoAGI QR Code"><img alt="WaytoAGI QR"><span class="qr-title">QR 스캔 · 함께하기</span><span class="qr-url">waytoagi.com/en</span></div>
 <div id="hint">← → 이동 · F 전체화면 · N 스크립트 · O 목차</div>
 <div id="notes" hidden><p></p><span></span></div>
 <div id="index" hidden><h4>목차 · 클릭하여 이동 · ESC 닫기</h4><ol></ol></div>

@@ -47,7 +47,7 @@ function scene(def) {
 
 const Deck = (() => {
   let cur = null, idx = 0, tx = null, last = 0, started = false;
-  const ui = { notes: $('#notes'), index: $('#index'), bar: $('#bar'), hint: $('#hint') };
+  const ui = { notes: $('#notes'), index: $('#index'), bar: $('#bar'), hint: $('#hint'), qrDock: $('#qr-dock') };
   let showNotes = false, numBuf = '';
 
   function renderScene(S, target) {
@@ -93,6 +93,12 @@ const Deck = (() => {
     const n = cur.def.notes || [];
     ui.notes.querySelector('p').textContent = n[Math.min(cur.beat, n.length - 1)] || '';
     ui.notes.querySelector('span').textContent = (idx + 1) + ' / ' + SCENES.length + ' · ' + cur.title + (cur.beats > 1 ? ' · ' + (cur.beat + 1) + '/' + cur.beats : '');
+    if (ui.qrDock) {
+      const isLight = (cur.id === 'way' || cur.id === 'origin' || cur.id === 'crowd' || (cur.id === 'climb' && cur.beat >= 5));
+      const isEndingBigQR = (cur.id === 'lights' && cur.beat >= 1);
+      ui.qrDock.classList.toggle('light', isLight);
+      ui.qrDock.classList.toggle('off', isEndingBigQR);
+    }
   }
   /* 跳到第 i 个场景。how: 'next' 带转场从头进，其余直接落在稳定状态 */
   function go(i, beat, how) {
@@ -137,6 +143,8 @@ const Deck = (() => {
   }
   function start() {
     fitView();
+    if (ui.qrDock && ASSET.qr) ui.qrDock.querySelector('img').src = ASSET.qr;
+    else if (ui.qrDock) ui.qrDock.hidden = true;
     for (const S of SCENES) { if (S.def.init) S.def.init(S); }
     buildIndex();
     const m = /^#(\d+)(?:\.(\d+))?/.exec(location.hash);
