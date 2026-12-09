@@ -4,36 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="앞으로 정말 미친 일이 벌어집니다: AI의 미래, 그리고 AGI로 가는 길. AJ · WaytoAGI">
-<title>앞으로 정말 미친 일이 벌어집니다 · AI의 미래, 그리고 AGI로 가는 길</title>
+<meta name="description" content="앞으로 정말 미친 일이 벌어집니다: AI의 미래, 그리고 AGI로 가는 길 · WaytoAGI 한국어 전시회 자동 순환 프레젠테이션">
+<title>앞으로 정말 미친 일이 벌어집니다 · WaytoAGI 한국어 전시회</title>
 <link rel="icon" href="%%ICON%%">
 <style>
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:#020308;color:#F5F6F8;font:15px/1.6 "Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body.idle{cursor:none}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#020308;color:rgba(245,246,248,.5);letter-spacing:.3em;font-size:13px}
-#bar{position:fixed;left:0;right:0;bottom:0;height:2px;transform-origin:0 50%;transform:scaleX(0);transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .4s;background:linear-gradient(90deg,#FC4A55,#FFB045,#FFFA6D,#30FD2F,#3BA9FE,#965DED);opacity:.75}
-body.idle #bar{opacity:0}
-#hint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:7px 16px;border-radius:99px;background:rgba(10,12,20,.72);color:rgba(245,246,248,.72);font-size:13px;letter-spacing:.06em;transition:opacity .8s;pointer-events:none;white-space:nowrap}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#020308;color:rgba(245,246,248,.5);letter-spacing:.3em;font-size:13px;z-index:60}
+#bar{position:fixed;left:0;right:0;bottom:0;height:2px;transform-origin:0 50%;transform:scaleX(0);transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .4s;background:linear-gradient(90deg,#FC4A55,#FFB045,#FFFA6D,#30FD2F,#3BA9FE,#965DED);opacity:.78;z-index:30}
+body.idle #bar{opacity:.35}
+#hint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:7px 16px;border-radius:99px;background:rgba(10,12,20,.72);color:rgba(245,246,248,.72);font-size:12px;letter-spacing:.05em;transition:opacity .8s;pointer-events:none;white-space:nowrap;z-index:22}
 #hint.off{opacity:0}
-#notes{position:fixed;left:0;right:0;bottom:0;padding:18px 28px 20px;background:rgba(8,9,14,.94);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:start;border-top:1px solid rgba(255,255,255,.08)}
+#notes{position:fixed;left:0;right:0;bottom:0;padding:18px 28px 20px;background:rgba(8,9,14,.94);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:start;border-top:1px solid rgba(255,255,255,.08);z-index:35}
 #notes p{margin:0;max-width:74ch;font-size:19px;line-height:1.75}
 #notes span{color:rgba(245,246,248,.5);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
-#index{position:fixed;inset:0;background:rgba(4,5,10,.95);overflow:auto;padding:7vh 9vw}
+#index{position:fixed;inset:0;background:rgba(4,5,10,.95);overflow:auto;padding:7vh 9vw;z-index:45}
 #index h4{margin:0 0 3vh;font-weight:500;font-size:13px;letter-spacing:.2em;color:rgba(245,246,248,.5)}
 #index ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 40px}
 #index li{counter-increment:n;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.09);cursor:pointer;font-size:19px;display:flex;gap:16px;align-items:baseline}
 #index li::before{content:counter(n,decimal-leading-zero);font-size:12px;color:rgba(245,246,248,.4);font-variant-numeric:tabular-nums}
 #index li:hover{color:#FFFA6D}
-#qr-dock{position:fixed;right:26px;bottom:26px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 10px 9px;border-radius:14px;background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .55s ease,transform .55s ease,background .45s ease,border-color .45s ease;pointer-events:auto}
-#qr-dock img{width:108px;height:108px;display:block;border-radius:8px;background:#fff}
+
+/* 右下角常驻二维码卡片（昼夜自适应，结尾大二维码页自动隐身） */
+#qr-dock{position:fixed;right:26px;bottom:26px;z-index:24;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 10px 9px;border-radius:14px;background:rgba(10,12,20,.74);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.38);transition:opacity .55s ease,transform .55s ease,background .45s ease,border-color .45s ease;pointer-events:auto}
+#qr-dock img{width:110px;height:110px;display:block;border-radius:8px;background:#fff}
 #qr-dock .qr-title{font-size:11px;font-weight:600;letter-spacing:.04em;color:#F5F6F8;line-height:1.2;white-space:nowrap}
-#qr-dock .qr-url{font-size:10px;letter-spacing:.02em;color:rgba(245,246,248,.62);line-height:1.1;white-space:nowrap}
-#qr-dock.light{background:rgba(255,255,255,.86);border-color:rgba(11,12,16,.12);box-shadow:0 8px 24px rgba(11,12,16,.1)}
+#qr-dock .qr-url{font-size:10px;letter-spacing:.02em;color:rgba(245,246,248,.64);line-height:1.1;white-space:nowrap}
+#qr-dock.light{background:rgba(255,255,255,.88);border-color:rgba(11,12,16,.12);box-shadow:0 8px 24px rgba(11,12,16,.1)}
 #qr-dock.light .qr-title{color:#0B0C10}
 #qr-dock.light .qr-url{color:rgba(11,12,16,.58)}
 #qr-dock.off{opacity:0;transform:translateY(8px);pointer-events:none}
+
+/* 展会韩语实时字幕条（逐句动态滚动，单行/双行紧凑贴底，绝不遮挡正文与右下角二维码） */
+#sub{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:21;max-width:min(760px,calc(100vw - 380px));padding:8px 20px;border-radius:12px;background:rgba(8,10,18,.74);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:rgba(245,246,248,.95);font-size:clamp(13px,1.12vw,17px);line-height:1.45;text-align:center;letter-spacing:-.01em;word-break:keep-all;box-shadow:0 6px 24px rgba(0,0,0,.32);transition:opacity .35s ease,background .45s ease,color .45s ease,border-color .45s ease;pointer-events:none}
+#sub.light{background:rgba(255,255,255,.86);border-color:rgba(11,12,16,.11);color:rgba(11,12,16,.9);box-shadow:0 8px 24px rgba(11,12,16,.09)}
+#sub.off{opacity:0}
+#sub .sub-cd{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+#sub .sub-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#FC4A55,#FFB045,#3BA9FE);box-shadow:0 0 10px rgba(255,176,69,.8)}
+
+/* 顶部悬浮控制胶囊（鼠标静止 2.2 秒自动隐身，保持展会大屏纯净） */
+#ctrl{position:fixed;top:22px;right:26px;z-index:26;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:99px;background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .4s ease,background .45s ease,border-color .45s ease}
+body.idle #ctrl{opacity:0;pointer-events:none}
+#ctrl.light{background:rgba(255,255,255,.86);border-color:rgba(11,12,16,.12)}
+#ctrl button{appearance:none;border:0;background:transparent;color:rgba(245,246,248,.86);font:500 12px/1 inherit;padding:7px 11px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .2s,color .2s;white-space:nowrap}
+#ctrl button:hover{background:rgba(255,255,255,.12);color:#fff}
+#ctrl button.on{background:rgba(255,255,255,.16);color:#FFFA6D}
+#ctrl.light button{color:rgba(11,12,16,.8)}
+#ctrl.light button:hover{background:rgba(11,12,16,.08);color:#0B0C10}
+#ctrl.light button.on{background:rgba(11,12,16,.12);color:#E5343F}
+
+/* 静音提示条（当 ?autostart=1 被浏览器策略拦截音频时显示） */
+#unmute-banner{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:38;padding:9px 20px;border-radius:99px;background:rgba(10,12,20,.88);border:1px solid rgba(255,250,109,.45);color:#FFFA6D;font-size:13px;font-weight:500;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.4);transition:opacity .35s ease}
+
+/* 展会启动入口遮罩（点击一次即解锁浏览器音频并全屏循环播放） */
+#start-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 45%,rgba(8,10,20,.58),rgba(2,3,8,.86));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .55s ease,visibility .55s ease}
+#start-overlay.off{opacity:0;visibility:hidden;pointer-events:none}
+.start-card{width:min(540px,100%);padding:38px 36px 32px;border-radius:24px;background:rgba(12,14,24,.82);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 72px rgba(0,0,0,.55);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.start-logo{height:38px;width:auto;opacity:.95;margin-bottom:4px}
+.start-badge{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,246,248,.58);padding:4px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.start-title{margin:4px 0 0;font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.3;color:#F5F6F8;word-break:keep-all}
+.start-desc{margin:0 0 8px;font-size:14px;color:rgba(245,246,248,.7);line-height:1.65;word-break:keep-all}
+.start-primary{appearance:none;border:0;cursor:pointer;padding:14px 28px;border-radius:99px;font:600 16px/1.2 inherit;color:#0B0C10;background:linear-gradient(90deg,#FFFA6D,#FFB045,#FC4A55);box-shadow:0 8px 30px rgba(255,176,69,.35);transition:transform .2s ease,box-shadow .2s ease;display:inline-flex;align-items:center;gap:10px}
+.start-primary:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(255,176,69,.5)}
+.start-secondary{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(245,246,248,.82);cursor:pointer;padding:9px 20px;border-radius:99px;font:500 13px/1.2 inherit;transition:background .2s,color .2s}
+.start-secondary:hover{background:rgba(255,255,255,.12);color:#fff}
+.start-meta{margin-top:6px;font-size:12px;color:rgba(245,246,248,.42)}
+
 [hidden]{display:none!important}
 </style>
 </head>
@@ -41,7 +79,27 @@ body.idle #bar{opacity:0}
 <canvas id="stage" tabindex="0" aria-label="프레젠테이션: 앞으로 정말 미친 일이 벌어집니다"></canvas>
 <div id="bar"></div>
 <div id="qr-dock" aria-label="WaytoAGI QR Code"><img alt="WaytoAGI QR"><span class="qr-title">QR 스캔 · 함께하기</span><span class="qr-url">waytoagi.com/en</span></div>
-<div id="hint">← → 이동 · F 전체화면 · N 스크립트 · O 목차</div>
+<div id="sub" class="off" aria-live="polite"></div>
+<div id="ctrl" aria-label="전시회 재생 제어">
+  <button id="btn-auto" type="button" title="자동 순환 재생 전환 (A)">▶ 자동재생</button>
+  <button id="btn-mute" type="button" title="음성 해설 켜기/끄기 (M)">🔊 음성</button>
+  <button id="btn-sub" type="button" class="on" title="자막 켜기/끄기 (C)">CC 자막</button>
+  <button id="btn-fs" type="button" title="전체화면 (F)">⛶ 전체화면</button>
+  <button id="btn-idx" type="button" title="장면 목차 (O)">☰ 목차</button>
+</div>
+<button id="unmute-banner" type="button" hidden>🔇 자동 재생 중 · 화면을 클릭하면 한국어 음성 해설이 켜집니다</button>
+<div id="start-overlay">
+  <div class="start-card">
+    <img class="start-logo" id="start-logo" alt="WaytoAGI">
+    <span class="start-badge">WaytoAGI Exhibition Loop · KR</span>
+    <h1 class="start-title">앞으로 정말 미친 일이 벌어집니다</h1>
+    <p class="start-desc">AI의 가속도와 오픈소스 커뮤니티 WaytoAGI의 이야기.<br>한국어 여성 음성 해설과 함께 전시회 모드로 자동 순환 재생됩니다.</p>
+    <button class="start-primary" id="btn-start-fs" type="button">▶&nbsp; 전체화면 · 음성 해설 자동 재생 시작</button>
+    <button class="start-secondary" id="btn-start-win" type="button">창 모드로 시작 (음성 포함)</button>
+    <div class="start-meta">단축키: A 자동재생 · M 음소거 · C 자막 · F 전체화면 · ← → 수동 이동</div>
+  </div>
+</div>
+<div id="hint">A 자동재생 · M 음소거 · C 자막 · F 전체화면 · ← → 수동 이동</div>
 <div id="notes" hidden><p></p><span></span></div>
 <div id="index" hidden><h4>목차 · 클릭하여 이동 · ESC 닫기</h4><ol></ol></div>
 <div id="load">불을 밝히는 중……</div>

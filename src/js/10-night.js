@@ -16,11 +16,11 @@ function cornerLogo(S, dark, alpha) { drawImg(dark ? LOGO.dark : LOGO.light, 150
 /* ---------- 01 封面 ---------- */
 scene({
   id: 'cover', title: '앞으로 정말 미친 일이 벌어집니다', beats: 1,
-  notes: ['안녕하세요, WaytoAGI입니다. 오늘은 평범하고 무난한 이야기가 아니라, 결론부터 말씀드리겠습니다. 앞으로 정말 미친 일이 벌어집니다. 실제로 그렇게 될 것이기 때문입니다. 먼저, 하나의 길을 함께 보시죠.'],
+  notes: ['안녕하세요, WaytoAGI입니다. 결론부터 말씀드리죠. AI의 미래는 정말 미친 듯이 바뀝니다. 먼저, 이 길을 보시죠.'],
   init(S) {
-    S.text('앞으로 정말\n{r:미친 일}이\n벌어집니다.', H({ x: 146, y: 190, size: 162, lead: 1.18, delay: 0.9 }));
-    S.text('진짜로 그렇게 됩니다.', P({ x: 156, y: 816, size: 46, color: PAPER, delay: 2.3 }));
-    S.text('AJ · WaytoAGI　AGI로 가는 길', TAG({ x: 156, y: 972, delay: 2.8 }));
+    S.text('앞으로 정말\n{r:미친 일}이\n벌어집니다.', H({ x: 146, y: 190, size: 162, lead: 1.18, delay: 0.5 }));
+    S.text('진짜로 그렇게 됩니다.', P({ x: 156, y: 816, size: 46, color: PAPER, delay: 1.6 }));
+    S.text('WaytoAGI　AGI로 가는 길', TAG({ x: 156, y: 972, delay: 2.1 }));
   },
   draw(S) {
     const L = LOOK.night, s = CURVE.sOfYear(2019) - 520 + S.t * 1.6, c = S.cam;
@@ -95,8 +95,8 @@ void main(){
   col+=vec3(1.)*smoothstep(8.,5.,hd)*1.6+vec3(.9,.95,1.)*exp(-hd/16.)*.9+vec3(.6,.75,1.)*exp(-abs(hp.y)/3.)*exp(-abs(hp.x)/90.)*.5;
   o=vec4(col,1.);
 }`);
-/* 每一次翻倍走 0.5 秒 */
-function stepsAt(t) { if (t <= 0) return 0; const k = Math.floor(t / 0.5); return k + E.o3(sat((t / 0.5 - k) * 1.35)); }
+/* 每一次翻倍走 0.36 秒，紧扣展会精简解说节奏 */
+function stepsAt(t) { if (t <= 0) return 0; const k = Math.floor(t / 0.36); return k + E.o3(sat((t / 0.36 - k) * 1.35)); }
 /* 任务时长：2 秒起步，翻 n 次。按连续时间换算成人话 */
 function fmtTask(n) {
   const sec = 2 * Math.pow(2, n);
@@ -114,31 +114,31 @@ function fmtDist(m) {
   return [(km / 10000).toFixed(1), '만 km'];
 }
 scene({
-  id: 'double', title: '15번 더 두 배로', beats: 3, tx: { mode: TX.burn, dur: 1.6, col: [0.5, 0.7, 1.6] },
+  id: 'double', title: '15번 더 두 배로: 이 길의 가속도', beats: 3, tx: { mode: TX.burn, dur: 1.4, col: [0.5, 0.7, 1.6] },
   notes: [
-    '이 곡선을 다른 방식으로 살펴보겠습니다. 2초에서 오늘의 십여 시간까지는, 사실 딱 15번 연속으로 두 배가 되었을 뿐입니다. 매번 두 배가 될 때마다 한 걸음씩, 이전보다 두 배 먼 걸음을 내딛는다고 해 보죠. 15걸음을 걸으면 약 33킬로미터, 겨우 도시를 빠져나온 거리입니다.',
-    '그렇다면 여기서 15번 더 두 배가 되면 어떻게 될까요? 작업 시간은 십여 시간에서 며칠, 몇 달, 몇 년으로 순식간에 뛰어오릅니다. 30번째 두 배에 도달하면 무려 68년, 한 사람이 평생 동안 할 일의 분량입니다. 지금의 속도라면 5년에서 9년이면 충분합니다. 그리고 이 길은 이미 달을 넘어섰습니다.',
-    '이것이 바로 앞으로 엄청난 변화가 일어날 이유입니다. 인간의 직관은 한 걸음씩 선형적으로 걷지만, 이 곡선은 두 배씩 기하급수적으로 뜁니다. 앞의 15걸음과 뒤의 15걸음은 걸음 수가 똑같지만, 도달하는 거리는 무려 3만 배나 차이가 납니다.',
+    '이 길의 가속도를 다른 시각으로 보겠습니다. 2초에서 18시간까지는 딱 15번 두 배가 된 것입니다. 걸음마다 두 배씩 늘리면 33킬로미터죠.',
+    '이 가속의 길을 따라 15번만 더 두 배가 되면, 앞으로 5년에서 9년 안에 68년 치 일에 도달하고, 길은 지구를 넘어 달 너머까지 뻗어 나갑니다.',
+    '인간의 직관은 한 걸음씩 걷지만, AI의 길은 두 배씩 가속하며 뜁니다. 같은 15걸음이지만 길의 거리는 무려 3만 배 차이입니다.',
   ],
   init(S) {
-    S.text('이 곡선을 다른 방식으로 보기', TAG({ x: 150, y: 150 }));
-    S.text('7년 동안,\n그저 {a:15}번 두 배가 되었을 뿐.', H({ x: 146, y: 196, size: 92, accent: '#FFB045', on: 0, delay: 0.3 }));
-    S.text('매번 두 배가 될 때마다 한 걸음, 이전보다 두 배 먼 걸음을 걷습니다.', P({ x: 152, y: 470, size: 32, on: 0, delay: 1.3 }));
+    S.text('이 길의 가속도를 다른 시각으로 보기', TAG({ x: 150, y: 150 }));
+    S.text('7년 동안,\n그저 {a:15}번 두 배가 되었을 뿐.', H({ x: 146, y: 196, size: 92, accent: '#FFB045', on: 0, delay: 0.25 }));
+    S.text('매번 두 배가 될 때마다 한 걸음, 이전보다 두 배 먼 걸음을 걷습니다.', P({ x: 152, y: 470, size: 32, on: 0, delay: 0.9 }));
     S.text('그렇다면\n{r:15번 더 두 배로}.', H({ x: 146, y: 196, size: 100, on: 1, delay: 0.2 }));
-    S.text('지금의 속도라면, 5년에서 9년이면 충분합니다.', P({ x: 152, y: 480, size: 34, on: 1, delay: 1.3 }));
-    S.cnt = S.text('1번째 두 배', TAG({ x: 1770, y: 150, size: 28, align: 'r', color: DIM, on: [0, 1], delay: 1.6, mode: 'none' }));
-    S.big = S.text('4', NUM({ x: 1690, y: 196, size: 170, align: 'r', on: [0, 1], delay: 1.6, mode: 'none' }));
-    S.unit = S.text('초', P({ x: 1712, y: 292, size: 46, color: PAPER, on: [0, 1], delay: 1.6, mode: 'none' }));
+    S.text('지금의 가속도라면, 5년에서 9년이면 충분합니다.', P({ x: 152, y: 480, size: 34, on: 1, delay: 0.9 }));
+    S.cnt = S.text('1번째 두 배', TAG({ x: 1770, y: 150, size: 28, align: 'r', color: DIM, on: [0, 1], delay: 1.0, mode: 'none' }));
+    S.big = S.text('4', NUM({ x: 1690, y: 196, size: 170, align: 'r', on: [0, 1], delay: 1.0, mode: 'none' }));
+    S.unit = S.text('초', P({ x: 1712, y: 292, size: 46, color: PAPER, on: [0, 1], delay: 1.0, mode: 'none' }));
     S.cap = S.text('', P({ x: 1770, y: 396, size: 30, align: 'r', color: DIM, on: [0, 1], mode: 'none' }));
     S.everest = S.text('에베레스트 8,848m', TAG({ x: 0, y: 0, size: 22, align: 'c', on: [0, 1] }));
     S.moon = S.text('달', TAG({ x: 0, y: 0, size: 24, align: 'c', color: PAPER, on: [1, 2] }));
     S.earth = S.text('지구', TAG({ x: 0, y: 0, size: 24, align: 'c', color: PAPER, on: [1, 2] }));
-    S.text('직관은 한 걸음씩 걷습니다.\n이 선은 {r:두 배씩} 뜁니다.', H({ x: 146, y: 160, size: 96, on: 2, delay: 0.2 }));
-    S.text('앞의 15걸음: 2초에서 18시간, 33km 이동.\n뒤의 15걸음: 18시간에서 68년, 달 너머까지 도달.', P({ x: 152, y: 846, size: 32, on: 2, delay: 1.5 }));
-    S.text('2초를 기점으로 매 단계 두 배씩 증가하는 예시(연속 시간 기준). 두 배 주기는 4~7개월(METR 기준).', NOTE({ x: 152, y: 990, on: [1, 2], delay: 2.4 }));
+    S.text('직관은 한 걸음씩 걷습니다.\n이 길은 {r:두 배씩} 가속합니다.', H({ x: 146, y: 160, size: 96, on: 2, delay: 0.2 }));
+    S.text('앞의 15걸음: 2초에서 18시간, 33km 이동.\n뒤의 15걸음: 18시간에서 68년, 달 너머까지 도달.', P({ x: 152, y: 846, size: 32, on: 2, delay: 1.0 }));
+    S.text('2초를 기점으로 매 단계 두 배씩 증가하는 예시(연속 시간 기준). 두 배 주기는 4~7개월(METR 기준).', NOTE({ x: 152, y: 990, on: [1, 2], delay: 1.6 }));
   },
   draw(S) {
-    const tA = S.since(0) - 1.9, tB = S.since(1) - 1.0;
+    const tA = S.since(0) - 1.0, tB = S.since(1) - 0.6;
     const n = Math.min(15, stepsAt(tA)) + (S.beat >= 1 ? Math.min(15, stepsAt(tB)) : 0), len = Math.pow(2, n) - 1;
     const mpp = Math.max(len * 1.13, 34) / 1150, lw = Math.log10(mpp * 1920);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
@@ -177,40 +177,40 @@ function drawSigns(S, k) {
   }
 }
 scene({
-  id: 'curve', title: '곡선: AI는 혼자서 얼마나 긴 일을 해낼까', beats: 4, tx: { mode: TX.warp, dur: 1.6, c: [0.72, 0.43] },
+  id: 'curve', title: '곡선: 하늘로 치솟는 AI의 길', beats: 4, tx: { mode: TX.warp, dur: 1.4, c: [0.72, 0.43] },
   notes: [
-    'METR이라는 연구 기관은 딱 한 가지 일을 합니다. 새로운 AI 모델이 나올 때마다, 그 모델이 혼자서 얼마나 긴 작업을 끝낼 수 있는지 측정하는 것입니다. 작업의 길이는 인간 전문가가 걸리는 시간을 기준으로 합니다. 우리는 이 측정값을 하나의 길로 만들었습니다. 이 길의 높이가 바로, AI가 혼자 해낼 수 있는 작업 시간입니다.',
-    '2019년 GPT-2는 단 2초였습니다. 2023년 GPT-4는 4분, 2025년 GPT-5는 3시간 반 가까이 늘었습니다. 그리고 올봄에 나온 모델은 17시간에 도달했고, 이제는 기존 평가 문제집으로도 정확히 재기 어려울 정도입니다. 평균 7개월마다 두 배씩 성장했고, 최근 3년은 무려 4개월마다 두 배씩 빨라지고 있습니다.',
-    '오늘에 서서 뒤를 돌아보면, 길은 거의 평평해 보입니다. 7년 동안 별로 멀리 오지 않은 것 같죠. 많은 분들이 AI가 별거 아니라고 느끼는 이유입니다. 하지만 이제 고개를 들어 앞을 보십시오. 길은 이미 수직으로 솟아오르고 있습니다.',
-    '조금 더 물러나서 벽 전체를 보겠습니다. 세로축에는 어떤 과장도 없습니다. 일주일 치 일, 한 달 치 일, 그리고 1년 치 일이 모두 이 벽 위에 있고, 그 시점은 불과 앞으로 2, 3년 안입니다. 물론 미래를 연장한 예측이라 틀릴 수도 있습니다. 하지만 지난 7년 동안, 예측이 빗나갔던 이유는 언제나 너무 낮게 그렸기 때문이었습니다.',
+    '연구 기관 METR은 AI가 혼자 해낼 수 있는 작업 시간을 측정합니다. 이 길의 높이가 그 결과입니다.',
+    '2019년 2초에서 오늘날 17시간까지. AI의 능력은 4개월에서 7개월마다 두 배씩 뛰고 있습니다.',
+    '뒤돌아보면 지난 7년은 완만해 보입니다. 하지만 고개를 들면, 이 길은 이미 하늘을 향해 수직으로 치솟고 있습니다.',
+    '일주일, 한 달, 1년 치 일이 모두 이 길 위에 있습니다. 그것도 앞으로 2, 3년 안에요. 지난 7년, 예측이 틀렸던 이유는 언제나 이 길의 기울기를 너무 완만하게 봤기 때문입니다.',
   ],
   init(S) {
     curveSigns(S, [0, 2]);
     S.text('이 길의 높이는 AI가 혼자 해낼 수 있는 작업 시간입니다', TAG({ x: 150, y: 150, on: [0, 1] }));
-    S.text('하나의 일을,\nAI가 혼자서\n얼마나 오래?', H({ x: 146, y: 196, size: 106, on: 0, delay: 0.5 }));
-    S.text('METR은 새 모델이 나올 때마다 측정합니다.\n그 작업 시간을 하나의 길로 이어 놓았습니다.', P({ x: 152, y: 650, size: 32, on: 0, delay: 1.7 }));
+    S.text('하나의 일을,\nAI가 혼자서\n얼마나 오래?', H({ x: 146, y: 196, size: 106, on: 0, delay: 0.35 }));
+    S.text('METR은 새 모델이 나올 때마다 측정합니다.\n그 작업 시간을 하나의 길로 이어 놓았습니다.', P({ x: 152, y: 650, size: 32, on: 0, delay: 1.1 }));
     S.yr = S.text('2019', NUM({ x: 1770, y: 150, size: 34, w: 600, align: 'r', color: FAINT, track: 0.1, mode: 'none', on: [0, 2] }));
     S.val = S.text('2', NUM({ x: 1600, y: 196, size: 170, align: 'r', mode: 'none', on: [0, 2] }));
     S.unit = S.text('초', P({ x: 1620, y: 292, size: 46, color: PAPER, mode: 'none', on: [0, 2] }));
-    S.text('{a:7}개월마다, 두 배씩.', H({ x: 146, y: 770, size: 78, accent: '#FFFA6D', on: 1, delay: 3.2 }));
-    S.text('2023년 이후는 더 빨라졌습니다: 4개월마다 두 배.', P({ x: 152, y: 884, size: 34, on: 1, delay: 8.5 }));
-    S.text('뒤돌아보면, 멀리 온 것 같지 않습니다.', H({ x: 146, y: 170, size: 84, on: 2, delay: 0.9 }));
-    S.text('고개를 들면, 길은 {r:벽이 됩니다}.', H({ x: 146, y: 170 + 100 * 1.24, size: 88, on: 2, delay: 5.6 }));
-    S.text('한 걸음 물러서서,\n벽 전체를 보세요.', H({ x: 146, y: 170, size: 104, on: 3, delay: 0.6 }));
-    S.text('세로축에는 어떤 과장도 없습니다.\n일주일, 한 달, {r:1년 치} 일이\n모두 이 벽 위에 있습니다.', P({ x: 152, y: 500, size: 40, w: 600, color: PAPER, lead: 1.5, on: 3, delay: 3.4 }));
-    S.text('미래를 연장해 그린 선이라 틀릴 수도 있습니다.\n하지만 지난 7년, 예측이 틀렸던 이유는 언제나 너무 낮게 그렸기 때문입니다.', P({ x: 152, y: 745, size: 28, on: 3, delay: 4.8 }));
-    S.text('출처: METR Time Horizon 1.1 (2026), 50% 성공률 기준(소프트웨어 엔지니어링 중심).\n4개월 및 7개월 두 배 주기로 외삽. 1주 / 1개월 / 1년 = 40 / 167 / 2,000 근무시간.', NOTE({ x: 152, y: 946, lead: 1.6, on: 3, delay: 5.4 }));
-    S.wall = WALL.map((w, i) => ({ h: w[1] * CURVE.YS, a: S.text('——  ' + w[0], P({ size: 34, w: 600, color: PAPER, on: 3, delay: 1.6 + i * 0.55 })), b: S.text(w[2], NUM({ size: 26, w: 500, color: DIM, track: 0.06, on: 3, delay: 1.9 + i * 0.55 })) }));
+    S.text('{a:7}개월마다, 두 배씩.', H({ x: 146, y: 770, size: 78, accent: '#FFFA6D', on: 1, delay: 1.6 }));
+    S.text('2023년 이후는 더 빨라졌습니다: 4개월마다 두 배.', P({ x: 152, y: 884, size: 34, on: 1, delay: 4.5 }));
+    S.text('뒤돌아보면, 완만해 보입니다.', H({ x: 146, y: 170, size: 84, on: 2, delay: 0.4 }));
+    S.text('고개를 들면, 길은 {r:하늘로 치솟습니다}.', H({ x: 146, y: 170 + 100 * 1.24, size: 84, on: 2, delay: 2.8 }));
+    S.text('한 걸음 물러서서,\n길의 전체를 보세요.', H({ x: 146, y: 170, size: 100, on: 3, delay: 0.4 }));
+    S.text('세로축에는 어떤 과장도 없습니다.\n일주일, 한 달, {r:1년 치} 일이\n모두 이 길 위에 있습니다.', P({ x: 152, y: 495, size: 40, w: 600, color: PAPER, lead: 1.5, on: 3, delay: 1.8 }));
+    S.text('미래를 연장해 그린 선이라 틀릴 수도 있습니다.\n하지만 지난 7년, 예측이 빗나간 이유는\n언제나 기울기를 너무 완만하게 봤기 때문입니다.', P({ x: 152, y: 718, size: 26, lead: 1.55, on: 3, delay: 2.9 }));
+    S.text('출처: METR Time Horizon 1.1 (2026), 50% 성공률 기준(소프트웨어 엔지니어링 중심).\n4개월 및 7개월 두 배 주기로 외삽. 1주 / 1개월 / 1년 = 40 / 167 / 2,000 근무시간.', NOTE({ x: 152, y: 946, lead: 1.6, on: 3, delay: 3.4 }));
+    S.wall = WALL.map((w, i) => ({ h: w[1] * CURVE.YS, a: S.text('——  ' + w[0], P({ size: 34, w: 600, color: PAPER, on: 3, delay: 1.2 + i * 0.4 })), b: S.text(w[2], NUM({ size: 26, w: 500, color: DIM, track: 0.06, on: 3, delay: 1.4 + i * 0.4 })) }));
   },
   draw(S) {
     const L = LOOK.night, c = S.cam, sN = CURVE.sNow;
-    const yr = lerp(2018.7, CURVE.NOW, E.io(S.since(1) / 16)), s = CURVE.sOfYear(yr);
+    const yr = lerp(2018.7, CURVE.NOW, E.io(S.since(1) / 8.5)), s = CURVE.sOfYear(yr);
     let fogK = 0.55;
     rideCam(c, s, 2.1, 0, 55, 1.5); c.pos[0] = 0.9; c.at[0] = 8; c.fov = 50;
     if (S.beat >= 2) {
-      // 原地回头，再转回来、抬头
+      // 原地回头，再转回来、抬头（紧扣 V3 节奏）
       const t = S.since(2), base = c.pos.slice(), X = [1, 0, 0];
-      const uB = t < 4.3 ? E.io((t - 0.2) / 2.3) : 1 - E.io((t - 4.3) / 2.1), up = E.io((t - 5.4) / 2.6);
+      const uB = t < 2.2 ? E.io((t - 0.1) / 1.3) : 1 - E.io((t - 2.2) / 1.2), up = E.io((t - 2.7) / 1.8);
       const fw = V3.norm(V3.sub(V3.lerp(CURVE.at(sN + 55).p, CURVE.at(sN + 520).p, up), base)), bk = V3.norm(V3.sub(V3.add(CURVE.at(sN - 150).p, [0, 6, 0]), base));
       const dir = V3.norm(V3.add(V3.add(V3.mul(fw, 1 - uB), V3.mul(bk, uB)), V3.mul(X, -Math.sin(Math.PI * uB) * 1.1)));
       c.at = V3.ma(base, dir, 50); c.up = V3.norm(V3.lerp(CURVE.at(sN).N, [0, 1, 0], E.io(t / 1.5) * (1 - up * 0.7)));

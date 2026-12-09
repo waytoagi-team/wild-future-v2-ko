@@ -1,0 +1,122 @@
+{
+  "voice": "Kore (ko-KR)",
+  "totalAudioSeconds": 330.88,
+  "totalSizeKB": 3901.8,
+  "clips": {
+    "cover-0": {
+      "file": "audio/cover-0.mp3",
+      "duration": 8.17,
+      "sizeKB": 96.8
+    },
+    "curve-0": {
+      "file": "audio/curve-0.mp3",
+      "duration": 7.28,
+      "sizeKB": 86.4
+    },
+    "curve-1": {
+      "file": "audio/curve-1.mp3",
+      "duration": 9.09,
+      "sizeKB": 107.5
+    },
+    "curve-2": {
+      "file": "audio/curve-2.mp3",
+      "duration": 7.78,
+      "sizeKB": 92.3
+    },
+    "curve-3": {
+      "file": "audio/curve-3.mp3",
+      "duration": 13.31,
+      "sizeKB": 157.0
+    },
+    "double-0": {
+      "file": "audio/double-0.mp3",
+      "duration": 12.43,
+      "sizeKB": 146.9
+    },
+    "double-1": {
+      "file": "audio/double-1.mp3",
+      "duration": 10.75,
+      "sizeKB": 126.9
+    },
+    "double-2": {
+      "file": "audio/double-2.mp3",
+      "duration": 9.75,
+      "sizeKB": 115.4
+    },
+    "climb-0": {
+      "file": "audio/climb-0.mp3",
+      "duration": 9.34,
+      "sizeKB": 110.6
+    },
+    "climb-1": {
+      "file": "audio/climb-1.mp3",
+      "duration": 6.73,
+      "sizeKB": 79.9
+    },
+    "climb-2": {
+      "file": "audio/climb-2.mp3",
+      "duration": 6.92,
+      "sizeKB": 82.2
+    },
+    "climb-3": {
+      "file": "audio/climb-3.mp3",
+      "duration": 7.82,
+      "sizeKB": 92.6
+    },
+    "climb-4": {
+      "file": "audio/climb-4.mp3",
+      "duration": 7.62,
+      "sizeKB": 90.3
+    },
+    "climb-5": {
+      "file": "audio/climb-5.mp3",
+      "duration": 5.07,
+      "sizeKB": 60.5
+    },
+    "way-0": {
+      "file": "audio/way-0.mp3",
+      "duration": 19.29,
+      "sizeKB": 227.0
+    },
+    "way-1": {
+      "file": "audio/way-1.mp3",
+      "duration": 18.33,
+      "sizeKB": 215.8
+    },
+    "origin-0": {
+      "file": "audio/origin-0.mp3",
+      "duration": 26.91,
+      "sizeKB": 316.4
+    },
+    "origin-1": {
+      "file": "audio/origin-1.mp3",
+      "duration": 27.41,
+      "sizeKB": 322.4
+    },
+    "crowd-0": {
+      "file": "audio/crowd-0.mp3",
+      "duration": 17.57,
+      "sizeKB": 207.0
+    },
+    "crowd-1": {
+      "file": "audio/crowd-1.mp3",
+      "duration": 28.78,
+      "sizeKB": 338.4
+    },
+    "crowd-2": {
+      "file": "audio/crowd-2.mp3",
+      "duration": 27.11,
+      "sizeKB": 318.7
+    },
+    "lights-0": {
+      "file": "audio/lights-0.mp3",
+      "duration": 20.91,
+      "sizeKB": 246.1
+    },
+    "lights-1": {
+      "file": "audio/lights-1.mp3",
+      "duration": 22.51,
+      "sizeKB": 264.7
+    }
+  }
+}

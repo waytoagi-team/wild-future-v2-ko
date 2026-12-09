@@ -6,6 +6,7 @@
 import base64
 import pathlib
 import re
+import shutil
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -63,7 +64,16 @@ def main():
         print("! 还有没替换的占位符：", left)
     out = ROOT / "index.html"
     out.write_text(html, encoding="utf-8")
-    print("built %s · %d 个源文件 · %s 行 · %.0f KB" % (out.name, len(files), tokens["LOC"], out.stat().st_size / 1024))
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+    shutil.copy2(out, dist / "index.html")
+    audio_src = ROOT / "audio"
+    audio_dst = dist / "audio"
+    if audio_src.exists():
+        if audio_dst.exists():
+            shutil.rmtree(audio_dst)
+        shutil.copytree(audio_src, audio_dst)
+    print("built %s · %d 个源文件 · %s 行 · %.0f KB (synced to dist/)" % (out.name, len(files), tokens["LOC"], out.stat().st_size / 1024))
 
 
 if __name__ == "__main__":

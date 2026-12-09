@@ -35,38 +35,38 @@ const _noVao = gl.createVertexArray();
 const GATES = [{ yr: '01', h: 700, col: PALRGB[1], n: 1001 }, { yr: '02', h: 1900, col: PALRGB[2], n: 7000 }, { yr: '03', h: 3700, col: PALRGB[4], n: 15600 }, { yr: '04', h: 6200, col: PALRGB[5], n: 5000 }];
 GATES.forEach((g) => { g.s = CURVE.sOfHeight(g.h); });
 scene({
-  id: 'climb', title: '왜 미친 변화가 올까: 네 가지 이유', beats: 6, tx: { mode: TX.tilt, dur: 1.6 },
+  id: 'climb', title: '왜 이 길은 하늘로 치솟을까: 네 가지 힘', beats: 6, tx: { mode: TX.tilt, dur: 1.4 },
   notes: [
-    '왜 이 벽이 현실이라고 말할까요? 이어지는 네 가지 사실은 하나씩 떼어 놓고 보면 모두 지극히 합리적입니다. 어떤 기적도 필요하지 않죠. 하지만 이 네 가지가 합쳐지면, 결론은 믿기 어려울 만큼 파격적으로 들립니다. 기억해 두세요. 믿기 어렵다고 해서 틀린 결론은 아닙니다.',
-    '첫 번째 이유, AI는 복제할 수 있습니다. 아인슈타인은 한 명뿐이고, 또 한 명의 천재를 키우려면 20년이 걸립니다. 하지만 AI 모델이 어떤 능력을 한 번 배우면, 바로 다음 순간 천 개의 모델이 동시에 일할 수 있습니다. 이제 우리 곁에 있는 것은 한 명의 비서가 아니라, 퇴근하지 않는 팀입니다.',
-    '두 번째 이유, AI가 스스로를 연구하기 시작합니다. 가장 똑똑한 모델을 어디에 쓰는 것이 가장 효율적일까요? 바로 다음 세대 모델을 만드는 일입니다. 주요 연구소들은 이미 완전 자동화된 AI 연구원을 공개 로드맵에 올렸습니다. 그 단계에 들어서면, 이 곡선은 스스로를 밀어 올리며 매 바퀴마다 더 빠르게 가속합니다.',
-    '세 번째 이유, 앞의 두 가지를 곱해 보십시오. 하나의 데이터센터 안에 수백만 명의 최고 수준 두뇌가 인간보다 수십 배 빠른 속도로, 잠도 자지 않고 돌아갑니다. 앤스로픽의 CEO는 이를 ‘데이터센터 안의 천재들의 나라’라고 불렀습니다. 지금 화면 속 빛나는 점 하나하나가, 바로 한 명의 연구자입니다.',
-    '네 번째 이유, 시간이 압축됩니다. 과학 발전의 속도는 얼마나 많은 뛰어난 인재가 실험을 하느냐에 크게 달려 있습니다. 연구 인력이 천 배 늘어나면, 원래 100년 걸릴 일이 10년 만에 끝날 수 있습니다. 암 치료, 노화, 에너지와 신소재처럼 다음 세기의 일이라 여겼던 변화가, 바로 우리 세대의 눈앞에서 일어날지도 모릅니다.',
-    '그렇다면 그 너머에는 무엇이 있을까요? 아무도 선명하게 볼 수 없습니다. 모델을 직접 만드는 사람들조차 알지 못합니다. 이것이 오늘 가장 솔직하게 전해드리고 싶은 이야기입니다.',
+    '왜 이 길은 이토록 놀라운 가속도로 하늘을 향해 치솟을까요? 아래 네 가지 힘은 하나하나가 모두 분명한 현실이기 때문입니다.',
+    '첫째, 무한 복제. AI가 한 가지를 배우면, 다음 순간 천 개의 AI가 동시에 일합니다.',
+    '둘째, 자가 발전. AI가 다음 세대 AI를 연구하며, 이 길은 스스로 가속하기 시작합니다.',
+    '셋째, 하나의 데이터센터 안에 수백만 명의 최고 두뇌가 쉬지 않고 움직이는 ‘천재들의 나라’가 열립니다.',
+    '넷째, 시간의 압축. 원래 100년 걸릴 과학의 도약이, 이 길 위에서는 10년 만에 현실이 될 수 있습니다.',
+    '그리고 이 길의 더 먼 너머는, 아직 아무도 선명하게 볼 수 없습니다.',
   ],
   init(S) {
-    S.text('왜 이 벽은 현실인가', TAG({ x: 150, y: 150, on: 0 }));
-    S.text('아래 네 가지는,\n하나하나가 모두 {r:말이 됩니다}.', H({ x: 146, y: 196, size: 96, on: 0, delay: 0.5 }));
-    S.text('하지만 합쳐지면, 믿기 어려울 만큼 파격적입니다.\n믿기 어렵다고 해서, 틀린 결론은 아닙니다.', P({ x: 152, y: 500, size: 34, on: 0, delay: 1.8 }));
+    S.text('왜 이 길은 이토록 빠르게 가속할까', TAG({ x: 150, y: 150, on: 0 }));
+    S.text('아래 네 가지 힘은,\n하나하나가 모두 {r:현실}입니다.', H({ x: 146, y: 196, size: 96, on: 0, delay: 0.3 }));
+    S.text('합쳐지면 믿기 어려울 만큼 빠르지만,\n믿기 어렵다고 해서 틀린 미래는 아닙니다.', P({ x: 152, y: 495, size: 34, on: 0, delay: 1.1 }));
     const body = [
       ['AI는 {r:복제}할 수\n있습니다.', '아인슈타인은 한 명뿐입니다.\nAI가 한 가지를 배우면, 다음 순간 1,000개가 동시에 일합니다.', ''],
-      ['AI가 {r:스스로}를\n연구하기 시작합니다.', '가장 똑똑한 모델의 가장 효율적인 쓰임새는 다음 세대 모델을 만드는 일입니다.\n곡선이 스스로를 밀어 올립니다.', 'OpenAI는 2025년 10월 공개 로드맵에서 2028년 3월까지 완전 자동화 AI 연구원 구현을 목표로 제시했습니다.'],
+      ['AI가 {r:스스로}를\n연구하기 시작합니다.', '가장 똑똑한 모델이 다음 세대 모델을 만듭니다.\n이 길은 스스로 가속하기 시작합니다.', 'OpenAI는 2025년 10월 공개 로드맵에서 2028년 3월까지 완전 자동화 AI 연구원 구현을 목표로 제시했습니다.'],
       ['데이터센터 하나에,\n{r:한 나라의 천재들}.', '수백만 개의 최고 수준 두뇌가 인간보다 수십 배 빠르게, 잠도 없이 일합니다.\n빛나는 점 하나가 한 명의 연구자입니다.', '“a country of geniuses in a datacenter”: Dario Amodei, 《Machines of Loving Grace》, 2024.'],
-      ['100년을,\n{r:10년}으로 압축.', '암 치료, 노화, 에너지, 신소재.\n‘다음 세기의 일’이 우리 세대의 눈앞에서 일어날 수 있습니다.', 'Amodei는 생물학 50~100년의 진전이 5~10년 안에 이뤄질 수 있다고 전망했습니다. 이는 확정 사실이 아닌 그의 판단입니다.'],
+      ['100년을,\n{r:10년}으로 압축.', '암 치료, 노화, 에너지, 신소재.\n‘다음 세기의 일’이 이 길 위에서 10년 만에 현실이 될 수 있습니다.', 'Amodei는 생물학 50~100년의 진전이 5~10년 안에 이뤄질 수 있다고 전망했습니다. 이는 확정 사실이 아닌 그의 판단입니다.'],
     ];
     GATES.forEach((g, i) => {
-      S.text(g.yr, NUM({ x: 140, y: 124, size: 200, w: 200, track: -0.02, on: i + 1, delay: 1.9, stagger: 0.08, dur: 1.2 }));
-      S.text('이유', TAG({ x: 420, y: 286, on: i + 1, delay: 2.4 }));
-      S.text(body[i][0], H({ x: 146, y: 420, size: 84, on: i + 1, delay: 2.5 }));
-      S.text(body[i][1], P({ x: 152, y: 690, size: 31, on: i + 1, delay: 3.6 }));
-      if (body[i][2]) S.text(body[i][2], NOTE({ x: 152, y: 984, on: i + 1, delay: 4.6 }));
+      S.text(g.yr, NUM({ x: 140, y: 124, size: 200, w: 200, track: -0.02, on: i + 1, delay: 1.0, stagger: 0.06, dur: 0.9 }));
+      S.text('힘', TAG({ x: 420, y: 286, on: i + 1, delay: 1.3 }));
+      S.text(body[i][0], H({ x: 146, y: 420, size: 84, on: i + 1, delay: 1.3 }));
+      S.text(body[i][1], P({ x: 152, y: 690, size: 31, on: i + 1, delay: 2.0 }));
+      if (body[i][2]) S.text(body[i][2], NOTE({ x: 152, y: 984, on: i + 1, delay: 2.6 }));
     });
-    S.team = S.text('하나', P({ size: 28, color: PAPER, align: 'c', on: 1, delay: 2.6, mode: 'none' }));
-    S.loop = ['더 강한 모델', '더 많은 실험', '더 빠른 연구'].map((s, i) => S.text(s, P({ size: 28, w: 600, color: PAPER, align: 'c', on: 2, delay: 3 + i * 0.5 })));
-    S.cen = [S.text('100년', P({ size: 30, w: 600, color: PAPER, align: 'c', on: 4, delay: 2.6 })), S.text('10년', P({ size: 30, w: 600, color: PAPER, align: 'c', on: 4, delay: 5.2 }))];
-    S.text('그 너머는——', H({ x: 960, y: 420, size: 118, align: 'c', on: 5, delay: 0.3 }));
-    S.text('아무도 선명하게 볼 수 없습니다.', H({ x: 960, y: 420, size: 96, align: 'c', color: INK, on: 5, delay: 3.0 }));
-    S.text('오늘 가장 솔직하게 전해드리고 싶은 이야기입니다.', P({ x: 960, y: 610, size: 38, align: 'c', color: INK2, on: 5, delay: 4.6 }));
+    S.team = S.text('하나', P({ size: 28, color: PAPER, align: 'c', on: 1, delay: 1.6, mode: 'none' }));
+    S.loop = ['더 강한 모델', '더 많은 실험', '더 빠른 연구'].map((s, i) => S.text(s, P({ size: 28, w: 600, color: PAPER, align: 'c', on: 2, delay: 1.8 + i * 0.35 })));
+    S.cen = [S.text('100년', P({ size: 30, w: 600, color: PAPER, align: 'c', on: 4, delay: 1.5 })), S.text('10년', P({ size: 30, w: 600, color: PAPER, align: 'c', on: 4, delay: 3.4 }))];
+    S.text('이 길의 너머는——', H({ x: 960, y: 420, size: 110, align: 'c', on: 5, delay: 0.2 }));
+    S.text('아무도 선명하게 볼 수 없습니다.', H({ x: 960, y: 420, size: 92, align: 'c', color: INK, on: 5, delay: 2.0 }));
+    S.text('하지만, 그래서 더 함께 걸어야 합니다.', P({ x: 960, y: 600, size: 38, align: 'c', color: INK2, on: 5, delay: 3.0 }));
     const r = rng(5); S.dust = PointCloud(700); S.dustSeed = [];
     for (let i = 0; i < 700; i++) { S.dustSeed.push([(r() - 0.5) * 150, r() * 70 - 14, r() * 520]); const c = 0.4 + r() * 0.9; S.dust.col.set([0.7 * c, 0.8 * c, 1.0 * c, 0.16 + r() * 0.3], i * 4); }
     S.dust.flush('col');
@@ -76,7 +76,7 @@ scene({
     // 每一步飞到下一道门前停住；最后一步冲出去
     const stop = (i) => GATES[i].s - 52;
     let s = sN, fly = 0;
-    for (let i = 1; i <= Math.min(b, 4); i++) { const k = E.io5(S.since(i) / 3.6), from = i === 1 ? sN + 60 : stop(i - 2); s = lerp(from, stop(i - 1), k); if (i === 1) fly = E.io5(S.since(1) / 2.4); }
+    for (let i = 1; i <= Math.min(b, 4); i++) { const k = E.io5(S.since(i) / 2.2), from = i === 1 ? sN + 60 : stop(i - 2); s = lerp(from, stop(i - 1), k); if (i === 1) fly = E.io5(S.since(1) / 1.6); }
     const t5 = S.since(5); if (b >= 5) s += Math.pow(Math.max(t5, 0), 3) * 260;
     rideCam(c, s, 9, 0, 90, 5.5); c.fov = 54; c.pos[0] = 3; c.at[0] = 36;
     if (fly < 1) { // 第 0 步：站在今天的位置仰头看墙，然后起飞
@@ -98,17 +98,17 @@ scene({
       GATE.use().set({ uVP: c.vp, uO: q.p, uX: [1, 0, 0], uN: q.N, uSize: [34, 19], uCol: g.col, uK: vis * 1.5 });
       gl.bindVertexArray(_gateVao); gl.drawArrays(gl.TRIANGLES, 0, 6);
       if (b === i + 1 || (b === i + 2 && S.since(b) < 2)) {
-        FORM.use().set({ uVP: c.vp, uForm: i, uFT: S.since(i + 1) - 2.6, uT: S.t, uPx: VIEW.h / (2 * c.tan), uK: b === i + 1 ? 1 : 1 - sat(S.since(b) / 1.2), uO: q.p, uX: [1, 0, 0], uN: q.N, uTn: q.T });
+        FORM.use().set({ uVP: c.vp, uForm: i, uFT: S.since(i + 1) - 1.5, uT: S.t, uPx: VIEW.h / (2 * c.tan), uK: b === i + 1 ? 1 : 1 - sat(S.since(b) / 1.2), uO: q.p, uX: [1, 0, 0], uN: q.N, uTn: q.T });
         gl.bindVertexArray(_noVao); gl.drawArrays(gl.POINTS, 0, g.n);
       }
     });
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
     // 跟着图形走的小字
     const loc = (i, x, y) => { const q = CURVE.at(GATES[i].s); return c.project(V3.add(V3.ma(q.p, q.N, y), [x, 0, 0])); };
-    if (b === 1) { const n = Math.pow(10, Math.max(0, Math.min(3, Math.floor((S.since(1) - 3.8) * 0.8 + 0.001)))), pr = loc(0, -8, 16.4); S.team.set(S.since(1) < 3.8 ? '하나' : n.toLocaleString('en-US') + '개가 동시에 일합니다'); S.team.p = { x: pr.x, y: pr.y }; }
+    if (b === 1) { const n = Math.pow(10, Math.max(0, Math.min(3, Math.floor((S.since(1) - 2.6) * 0.9 + 0.001)))), pr = loc(0, -8, 16.4); S.team.set(S.since(1) < 2.6 ? '하나' : n.toLocaleString('en-US') + '개가 동시에 일합니다'); S.team.p = { x: pr.x, y: pr.y }; }
     S.loop.forEach((t, i) => { const a = Math.PI / 2 + i * Math.PI * 2 / 3, pr = loc(1, -8 - Math.cos(a) * 8.6, 9 + Math.sin(a) * 8.4); t.p = { x: pr.x, y: pr.y - 20 }; });
-    { const k = E.io((S.since(4) - 4.8) / 2.6), a = loc(3, -8, 13.2), z = loc(3, -8, 5.2); S.cen[0].p = { x: a.x, y: a.y - 30, alpha: 1 - k }; S.cen[1].p = { x: z.x, y: z.y }; }
-    const w = b >= 5 ? E.i2((t5 - 0.9) / 1.9) : 0;
+    { const k = E.io((S.since(4) - 3.2) / 2.0), a = loc(3, -8, 13.2), z = loc(3, -8, 5.2); S.cen[0].p = { x: a.x, y: a.y - 30, alpha: 1 - k }; S.cen[1].p = { x: z.x, y: z.y }; }
+    const w = b >= 5 ? E.i2((t5 - 0.6) / 1.5) : 0;
     Object.assign(S.post, { bloom: 1.0 + w * 3, thr: 0.8, vig: 0.5 * (1 - w), grain: 0.04, exp: 1 + w * 2, fade: [1, 1, 1, w] });
   },
   over(S) { cornerLogo(S, true, S.beat >= 5 ? 1 - sat(S.since(5) / 1.2) : 1); },
