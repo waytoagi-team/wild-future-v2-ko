@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="事情会变得很疯狂：AI 的未来，与通往 AGI 之路。AJ · WaytoAGI">
-<title>事情会变得很疯狂 · AI 的未来，与通往 AGI 之路</title>
+<meta name="description" content="앞으로 정말 미친 일이 벌어집니다: AI의 미래, 그리고 AGI로 가는 길. AJ · WaytoAGI">
+<title>앞으로 정말 미친 일이 벌어집니다 · AI의 미래, 그리고 AGI로 가는 길</title>
 <link rel="icon" href="%%ICON%%">
 <style>
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#020308;color:#F5F6F8;font:15px/1.6 "PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;overflow:hidden;background:#020308;color:#F5F6F8;font:15px/1.6 "Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body.idle{cursor:none}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#020308;color:rgba(245,246,248,.5);letter-spacing:.3em;font-size:13px}
@@ -30,12 +30,12 @@ body.idle #bar{opacity:0}
 </style>
 </head>
 <body>
-<canvas id="stage" tabindex="0" aria-label="演示文稿：事情会变得很疯狂"></canvas>
+<canvas id="stage" tabindex="0" aria-label="프레젠테이션: 앞으로 정말 미친 일이 벌어집니다"></canvas>
 <div id="bar"></div>
-<div id="hint">← → 翻页 · F 全屏 · N 讲稿 · O 目录</div>
+<div id="hint">← → 이동 · F 전체화면 · N 스크립트 · O 목차</div>
 <div id="notes" hidden><p></p><span></span></div>
-<div id="index" hidden><h4>目录 · 点击跳转 · ESC 关闭</h4><ol></ol></div>
-<div id="load">正在点亮……</div>
+<div id="index" hidden><h4>목차 · 클릭하여 이동 · ESC 닫기</h4><ol></ol></div>
+<div id="load">불을 밝히는 중……</div>
 <script>
 const ASSET = { logoDark: "%%LOGO_CN_DARK%%", logoLight: "%%LOGO_CN_LIGHT%%", logoLightDark: "%%LOGO_CN_LIGHT_DARKICON%%", qr: "%%QR%%", loc: "%%LOC%%" };
 %%JS%%

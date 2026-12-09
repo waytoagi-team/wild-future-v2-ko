@@ -4,9 +4,9 @@
    坐标一律是 1920×1080 的设计稿坐标。
    ============================================================ */
 const FONTS = {
-  song: '"Songti SC","Noto Serif SC","Source Han Serif SC","STZhongsong","STSong","SimSun",serif',
-  sans: '"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif',
-  num: '"Avenir Next","Helvetica Neue","Segoe UI","Roboto","PingFang SC",sans-serif',
+  song: '"AppleMyungjo","Noto Serif KR","Batang","Songti SC",serif',
+  sans: '"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","PingFang SC",system-ui,sans-serif',
+  num: '"Avenir Next","Helvetica Neue","Apple SD Gothic Neo","Noto Sans KR","Segoe UI","Roboto",sans-serif',
   mono: '"SF Mono","JetBrains Mono",Menlo,Consolas,monospace',
 };
 const TXT_PROG = Prog('text', `

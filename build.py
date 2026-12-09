@@ -10,8 +10,16 @@ import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
+ASSETS = SRC / "assets"
 LOGO = ROOT.parent / "brand" / "waytoagi-logo"
 SITE = "https://www.waytoagi.com"
+
+
+def asset_path(rel_asset, rel_brand):
+    p = ASSETS / rel_asset
+    if p.exists():
+        return p
+    return LOGO / rel_brand
 
 
 def uri(path, mime="image/svg+xml"):
@@ -19,7 +27,7 @@ def uri(path, mime="image/svg+xml"):
 
 
 def qr_uri(url, fg, bg):
-    """用本机 qrencode 生成二维码；没有就留空，结尾页会自动不画。"""
+    """用本机 qrencode 生成二维码；没有时优先回退到 src/assets/qr-waytoagi.svg。"""
     try:
         svg = subprocess.run(
             ["qrencode", "-t", "SVG", "-m", "2", "-l", "M", "--foreground=" + fg, "--background=" + bg, "-o", "-", url],
@@ -27,6 +35,9 @@ def qr_uri(url, fg, bg):
         ).stdout
         return "data:image/svg+xml;base64," + base64.b64encode(svg).decode()
     except Exception as err:  # noqa: BLE001
+        fallback = ASSETS / "qr-waytoagi.svg"
+        if fallback.exists():
+            return uri(fallback)
         print("! 二维码未生成：", err)
         return ""
 
@@ -37,10 +48,10 @@ def main():
     shell = (SRC / "shell.html").read_text(encoding="utf-8")
     loc = js.count("\n") + shell.count("\n") + 2
     tokens = {
-        "ICON": uri(LOGO / "icon-darktile.svg"),
-        "LOGO_CN_DARK": uri(LOGO / "trimmed" / "logo-cn-dark.svg"),
-        "LOGO_CN_LIGHT": uri(LOGO / "trimmed" / "logo-cn-light.svg"),
-        "LOGO_CN_LIGHT_DARKICON": uri(LOGO / "trimmed" / "logo-cn-light-darkicon.svg"),
+        "ICON": uri(asset_path("icon-darktile.svg", "icon-darktile.svg")),
+        "LOGO_CN_DARK": uri(asset_path("logo-cn-dark.svg", "trimmed/logo-cn-dark.svg")),
+        "LOGO_CN_LIGHT": uri(asset_path("logo-cn-light.svg", "trimmed/logo-cn-light.svg")),
+        "LOGO_CN_LIGHT_DARKICON": uri(asset_path("logo-cn-light-darkicon.svg", "trimmed/logo-cn-light-darkicon.svg")),
         "QR": qr_uri(SITE, "0B0C10", "FFFFFF"),
         "LOC": "{:,}".format(loc),
     }
