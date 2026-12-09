@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="WaytoAGI Korean Exhibition Auto-Loop Presentation — The Future of AI and the Road to AGI">
-<title>WaytoAGI · 앞으로 정말 미친 일이 벌어집니다 (KR Exhibition)</title>
+<title>WaytoAGI · Wild Future (Korean Exhibition)</title>
 <link rel="icon" href="%%ICON%%">
 <style>
 html,body{height:100%}
@@ -15,30 +15,9 @@ body.idle{cursor:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#020308;color:rgba(245,246,248,.5);letter-spacing:.26em;font-size:13px;z-index:60}
 #bar{position:fixed;left:0;right:0;bottom:0;height:2px;transform-origin:0 50%;transform:scaleX(0);transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .4s;background:linear-gradient(90deg,#FC4A55,#FFB045,#FFFA6D,#30FD2F,#3BA9FE,#965DED);opacity:.78;z-index:30}
 body.idle #bar{opacity:.35}
-#hint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:7px 16px;border-radius:99px;background:rgba(10,12,20,.72);color:rgba(245,246,248,.72);font-size:12px;letter-spacing:.04em;transition:opacity .8s;pointer-events:none;white-space:nowrap;z-index:22}
-#hint.off{opacity:0}
 #notes{position:fixed;left:0;right:0;bottom:0;padding:18px 28px 20px;background:rgba(8,9,14,.94);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:start;border-top:1px solid rgba(255,255,255,.08);z-index:35}
 #notes p{margin:0;max-width:74ch;font-size:19px;line-height:1.75}
 #notes span{color:rgba(245,246,248,.5);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
-
-/* 章节直跳目录（全英文主导航 + 韩语副标） */
-#index{position:fixed;inset:0;background:rgba(4,5,10,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto;padding:7vh 8vw;z-index:45;display:flex;flex-direction:column;justify-content:center}
-#index .idx-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 28px;flex-wrap:wrap}
-#index h4{margin:0;font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,246,248,.56)}
-#index .idx-actions{display:flex;gap:10px;flex-wrap:wrap}
-#index .idx-btn{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#F5F6F8;padding:8px 14px;border-radius:99px;font:500 13px/1 inherit;cursor:pointer;transition:background .2s,border-color .2s}
-#index .idx-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32)}
-#index ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px 24px}
-#index li{padding:15px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);cursor:pointer;display:flex;gap:14px;align-items:flex-start;transition:background .2s,border-color .2s,transform .15s}
-#index li:hover{background:rgba(255,255,255,.09);border-color:rgba(255,250,109,.45);transform:translateY(-1px)}
-#index li.cur{background:rgba(255,250,109,.09);border-color:rgba(255,250,109,.65)}
-#index .idx-num{font-size:12px;font-weight:600;color:rgba(245,246,248,.45);font-variant-numeric:tabular-nums;padding-top:3px}
-#index li.cur .idx-num{color:#FFFA6D}
-#index .idx-body{display:flex;flex-direction:column;gap:3px;min-width:0}
-#index .idx-en{font-size:17px;font-weight:600;color:#F5F6F8;display:flex;align-items:center;gap:8px}
-#index .idx-ko{font-size:13px;color:rgba(245,246,248,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#index .idx-tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:rgba(255,250,109,.18);color:#FFFA6D;font-weight:600}
-#index .idx-foot{margin-top:26px;font-size:12px;color:rgba(245,246,248,.44);letter-spacing:.03em}
 
 /* 右下角常驻二维码卡片（昼夜自适应，结尾大二维码页自动隐身） */
 #qr-dock{position:fixed;right:26px;bottom:26px;z-index:24;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 10px 9px;border-radius:14px;background:rgba(10,12,20,.74);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.38);transition:opacity .55s ease,transform .55s ease,background .45s ease,border-color .45s ease;pointer-events:auto}
@@ -57,43 +36,65 @@ body.idle #bar{opacity:.35}
 #sub .sub-cd{display:inline-flex;align-items:center;gap:8px;font-weight:500}
 #sub .sub-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#FC4A55,#FFB045,#3BA9FE);box-shadow:0 0 10px rgba(255,176,69,.8)}
 
-/* 顶部英文现场控制台（鼠标静止 2.5s 自动隐身，悬停保持常亮，支持完整章节直跳与暂停续播） */
-#ctrl{position:fixed;top:18px;right:24px;z-index:28;display:flex;align-items:center;gap:3px;padding:5px 7px;border-radius:99px;background:rgba(10,12,20,.78);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.32);transition:opacity .35s ease,background .45s ease,border-color .45s ease}
-body.idle #ctrl{opacity:0}
-#ctrl:hover,body.paused #ctrl{opacity:1!important}
-#ctrl.light{background:rgba(255,255,255,.88);border-color:rgba(11,12,16,.13);box-shadow:0 8px 24px rgba(11,12,16,.1)}
-#ctrl .sep{width:1px;height:16px;background:rgba(255,255,255,.14);margin:0 3px;flex:none}
-#ctrl.light .sep{background:rgba(11,12,16,.12)}
-#ctrl button{appearance:none;border:0;background:transparent;color:rgba(245,246,248,.88);font:500 12px/1 "Avenir Next","Helvetica Neue",system-ui,sans-serif;padding:7px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .18s,color .18s;white-space:nowrap}
-#ctrl button:hover{background:rgba(255,255,255,.13);color:#fff}
-#ctrl button.on{background:rgba(255,255,255,.16);color:#FFFA6D}
-#ctrl button.icon{padding:7px 8px;font-size:13px}
-#ctrl button.pos{font-variant-numeric:tabular-nums;color:rgba(245,246,248,.68);padding:7px 10px}
-#ctrl.light button{color:rgba(11,12,16,.82)}
-#ctrl.light button:hover{background:rgba(11,12,16,.08);color:#0B0C10}
-#ctrl.light button.on{background:rgba(11,12,16,.11);color:#E5343F}
-#ctrl.light button.pos{color:rgba(11,12,16,.62)}
+/* 全英文可点击悬停控制面板（鼠标移动/滑过即浮现，静止自动隐藏，悬停时常驻不遮挡） */
+#ctrl-panel{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(0);z-index:32;width:min(1140px,calc(100vw - 28px));padding:8px 12px;border-radius:16px;background:rgba(10,12,20,.88);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:6px;font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif;transition:opacity .28s ease,transform .28s ease,background .4s ease,border-color .4s ease}
+body.idle #ctrl-panel{opacity:0;transform:translateX(-50%) translateY(-10px)}
+#ctrl-panel:hover{opacity:1!important;transform:translateX(-50%) translateY(0)!important}
+#ctrl-panel.off{opacity:0!important;pointer-events:none!important}
+#ctrl-panel.light{background:rgba(255,255,255,.94);border-color:rgba(11,12,16,.14);box-shadow:0 12px 36px rgba(11,12,16,.14)}
 
-/* 暂停状态微提醒（紧贴控制栏正下方右对齐，绝不与顶部控制栏重叠） */
-#pause-badge{position:fixed;top:64px;right:24px;z-index:27;padding:6px 14px;border-radius:99px;background:rgba(10,12,20,.84);border:1px solid rgba(255,176,69,.45);color:#FFB045;font:600 11.5px/1 "Avenir Next","Helvetica Neue",system-ui,sans-serif;letter-spacing:.04em;backdrop-filter:blur(10px);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:opacity .25s}
-#pause-badge.light{background:rgba(255,255,255,.92);border-color:rgba(229,52,63,.4);color:#E5343F}
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.ctrl-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#ctrl-panel button{appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(245,246,248,.9);font:500 11.5px/1 "Avenir Next","Helvetica Neue",system-ui,sans-serif;padding:6px 9px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .16s,color .16s,border-color .16s;white-space:nowrap}
+#ctrl-panel button:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26);color:#fff}
+#ctrl-panel button.primary{background:linear-gradient(90deg,#FFFA6D,#FFB045);border-color:transparent;color:#0B0C10;font-weight:700;padding:6px 12px}
+
+/* 暂停后鼠标移开时，仅在右上角留一枚极简状态胶囊，不遮挡大屏画面 */
+#idle-pill{position:fixed;top:16px;right:22px;z-index:31;padding:6px 13px;border-radius:99px;background:rgba(10,12,20,.82);border:1px solid rgba(255,176,69,.5);color:#FFB045;font:600 11.5px/1 "Avenir Next","Helvetica Neue",system-ui,sans-serif;letter-spacing:.03em;backdrop-filter:blur(10px);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s ease}
+body.idle.paused #idle-pill{opacity:1;pointer-events:auto}
+#idle-pill.light{background:rgba(255,255,255,.92);border-color:rgba(200,35,48,.4);color:#C82330}
+#ctrl-panel button.primary:hover{filter:brightness(1.06);color:#0B0C10}
+#ctrl-panel button.on{background:rgba(255,250,109,.16);border-color:rgba(255,250,109,.45);color:#FFFA6D}
+#ctrl-panel button.warn{background:rgba(252,74,85,.18);border-color:rgba(252,74,85,.5);color:#FF8B92}
+
+#ctrl-panel.light button{background:rgba(11,12,16,.05);border-color:rgba(11,12,16,.1);color:rgba(11,12,16,.84)}
+#ctrl-panel.light button:hover{background:rgba(11,12,16,.11);border-color:rgba(11,12,16,.22);color:#0B0C10}
+#ctrl-panel.light button.primary{background:#0B0C10;border-color:#0B0C10;color:#fff}
+#ctrl-panel.light button.primary:hover{background:#222633;color:#fff}
+#ctrl-panel.light button.on{background:rgba(229,52,63,.12);border-color:rgba(229,52,63,.4);color:#C82330}
+#ctrl-panel.light button.warn{background:rgba(229,52,63,.14);border-color:rgba(229,52,63,.45);color:#C82330}
+
+/* 8 个英文直点章节条 */
+.chap-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}
+#ctrl-panel.light .chap-row{border-top-color:rgba(11,12,16,.09)}
+#ctrl-panel button.chap{padding:6px 10px;border-radius:8px;font-size:11.5px;background:transparent;border-color:rgba(255,255,255,.08);color:rgba(245,246,248,.68)}
+#ctrl-panel button.chap:hover{background:rgba(255,255,255,.12);color:#fff}
+#ctrl-panel button.chap.cur{background:rgba(255,250,109,.18);border-color:rgba(255,250,109,.65);color:#FFFA6D;font-weight:600}
+#ctrl-panel.light button.chap{background:transparent;border-color:rgba(11,12,16,.08);color:rgba(11,12,16,.62)}
+#ctrl-panel.light button.chap:hover{background:rgba(11,12,16,.08);color:#0B0C10}
+#ctrl-panel.light button.chap.cur{background:rgba(11,12,16,.9);border-color:#0B0C10;color:#fff;font-weight:600}
+.chap-step{opacity:.72;font-size:10.5px;font-variant-numeric:tabular-nums;margin-left:2px}
+
+/* 面板内集成的暂停/QR 状态提示条（不额外悬浮遮挡） */
+.ctrl-status{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:9px;background:rgba(255,176,69,.14);border:1px solid rgba(255,176,69,.35);color:#FFB045;font-size:12px;font-weight:600}
+#ctrl-panel.light .ctrl-status{background:rgba(229,52,63,.09);border-color:rgba(229,52,63,.28);color:#C82330}
 
 /* 静音提示条（当 ?autostart=1 被浏览器策略拦截音频时显示） */
-#unmute-banner{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:38;padding:9px 20px;border-radius:99px;background:rgba(10,12,20,.88);border:1px solid rgba(255,250,109,.45);color:#FFFA6D;font-size:13px;font-weight:500;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.4);transition:opacity .35s ease}
+#unmute-banner{position:fixed;top:128px;left:50%;transform:translateX(-50%);z-index:38;padding:9px 20px;border-radius:99px;background:rgba(10,12,20,.88);border:1px solid rgba(255,250,109,.45);color:#FFFA6D;font:500 13px/1 "Avenir Next","Helvetica Neue",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.4)}
 
-/* 展会启动入口遮罩 */
+/* 展会启动入口遮罩（全英文操作说明 + 原生韩语展示标题） */
 #start-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 45%,rgba(8,10,20,.58),rgba(2,3,8,.88));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .55s ease,visibility .55s ease}
 #start-overlay.off{opacity:0;visibility:hidden;pointer-events:none}
-.start-card{width:min(560px,100%);padding:38px 36px 32px;border-radius:24px;background:rgba(12,14,24,.84);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 72px rgba(0,0,0,.55);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.start-card{width:min(560px,100%);padding:38px 36px 32px;border-radius:24px;background:rgba(12,14,24,.86);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 72px rgba(0,0,0,.55);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;font-family:"Avenir Next","Apple SD Gothic Neo",system-ui,sans-serif}
 .start-logo{height:40px;width:auto;opacity:.96;margin-bottom:4px}
-.start-badge{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,246,248,.58);padding:4px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.start-badge{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,246,248,.6);padding:4px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
 .start-title{margin:4px 0 0;font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.3;color:#F5F6F8;word-break:keep-all}
-.start-desc{margin:0 0 8px;font-size:14px;color:rgba(245,246,248,.7);line-height:1.65;word-break:keep-all}
-.start-primary{appearance:none;border:0;cursor:pointer;padding:14px 28px;border-radius:99px;font:600 15px/1.2 "Avenir Next","Apple SD Gothic Neo",sans-serif;color:#0B0C10;background:linear-gradient(90deg,#FFFA6D,#FFB045,#FC4A55);box-shadow:0 8px 30px rgba(255,176,69,.35);transition:transform .2s ease,box-shadow .2s ease;display:inline-flex;align-items:center;gap:10px}
+.start-desc{margin:0 0 8px;font-size:14px;color:rgba(245,246,248,.74);line-height:1.65}
+.start-primary{appearance:none;border:0;cursor:pointer;padding:14px 28px;border-radius:99px;font:600 15px/1.2 "Avenir Next",system-ui,sans-serif;color:#0B0C10;background:linear-gradient(90deg,#FFFA6D,#FFB045,#FC4A55);box-shadow:0 8px 30px rgba(255,176,69,.35);transition:transform .2s ease,box-shadow .2s ease;display:inline-flex;align-items:center;gap:10px}
 .start-primary:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(255,176,69,.5)}
-.start-secondary{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(245,246,248,.84);cursor:pointer;padding:9px 20px;border-radius:99px;font:500 13px/1.2 "Avenir Next","Apple SD Gothic Neo",sans-serif;transition:background .2s,color .2s}
+.start-secondary{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(245,246,248,.86);cursor:pointer;padding:9px 20px;border-radius:99px;font:500 13px/1.2 "Avenir Next",system-ui,sans-serif;transition:background .2s,color .2s}
 .start-secondary:hover{background:rgba(255,255,255,.12);color:#fff}
-.start-meta{margin-top:6px;font-size:11.5px;color:rgba(245,246,248,.44);line-height:1.6}
+.start-meta{margin-top:4px;font-size:12px;color:rgba(245,246,248,.48);line-height:1.55}
 
 [hidden]{display:none!important}
 </style>
@@ -104,53 +105,49 @@ body.idle #ctrl{opacity:0}
 <div id="qr-dock" aria-label="WaytoAGI QR Code"><img alt="WaytoAGI QR"><span class="qr-title">Scan to Join · 함께하기</span><span class="qr-url">waytoagi.com/en</span></div>
 <div id="sub" class="off" aria-live="polite"></div>
 
-<button id="pause-badge" type="button" hidden>⏸ PAUSED · Click to Resume</button>
-
-<div id="ctrl" aria-label="Exhibition Playback Controls">
-  <button id="btn-pos" class="pos" type="button" title="Chapters (O)">01/08</button>
-  <span class="sep"></span>
-  <button id="btn-prev-ch" class="icon" type="button" title="Previous Chapter ([)">⏮</button>
-  <button id="btn-prev" class="icon" type="button" title="Previous Step (←)">‹</button>
-  <button id="btn-auto" type="button" title="Pause / Resume Auto-Loop (Space / P)">▶ Play</button>
-  <button id="btn-next" class="icon" type="button" title="Next Step (→)">›</button>
-  <button id="btn-next-ch" class="icon" type="button" title="Next Chapter (])">⏭</button>
-  <button id="btn-restart" class="icon" type="button" title="Restart from Ch. 01 (Home)">↺</button>
-  <span class="sep"></span>
-  <button id="btn-idx" type="button" title="Chapter Directory (O)">Chapters</button>
-  <button id="btn-qr-jump" type="button" title="Jump to Fullscreen QR & Pause (Q)">QR</button>
-  <button id="btn-mute" type="button" title="Mute / Unmute Voice (M)">🔊</button>
-  <button id="btn-sub" type="button" class="on" title="Toggle Subtitles (C)">CC</button>
-  <button id="btn-fs" class="icon" type="button" title="Fullscreen (F)">⛶</button>
+<!-- 全英文悬停浮现控制面板（移动鼠标自动出现，直接点击控制，无需记快捷键） -->
+<div id="ctrl-panel" class="off" aria-label="English Exhibition Control Panel">
+  <div class="ctrl-row">
+    <div class="ctrl-group">
+      <button id="btn-prev-ch" type="button">⏮ Prev Chapter</button>
+      <button id="btn-prev" type="button">‹ Prev Step</button>
+      <button id="btn-auto" class="primary" type="button">⏸ Pause</button>
+      <button id="btn-next" type="button">› Next Step</button>
+      <button id="btn-next-ch" type="button">⏭ Next Chapter</button>
+      <button id="btn-restart" type="button">↺ Restart</button>
+    </div>
+    <div class="ctrl-group">
+      <button id="btn-replay" type="button">↻ Replay Voice</button>
+      <button id="btn-mute" class="on" type="button">🔊 Voice</button>
+      <button id="btn-sub" class="on" type="button">CC Sub</button>
+      <button id="btn-qr-jump" type="button">QR Mode</button>
+      <button id="btn-fs" type="button">⛶ Full</button>
+    </div>
+  </div>
+  <div class="chap-row" id="chap-row" aria-label="Direct Chapter Navigation"></div>
+  <div class="ctrl-status" id="ctrl-status" hidden>
+    <span id="ctrl-status-text">⏸ Paused — Auto-loop stopped</span>
+    <button id="btn-resume-inline" class="primary" type="button">▶ Resume Auto-Loop</button>
+  </div>
 </div>
+
+<button id="idle-pill" type="button">⏸ Paused · Move mouse for Controls</button>
 
 <button id="unmute-banner" type="button" hidden>🔇 Auto-playing muted · Click anywhere to enable Korean voiceover</button>
 
 <div id="start-overlay">
   <div class="start-card">
     <img class="start-logo" id="start-logo" alt="WaytoAGI">
-    <span class="start-badge">WaytoAGI Exhibition · Korean Edition</span>
+    <span class="start-badge">WaytoAGI Exhibition · Korean Auto-Loop</span>
     <h1 class="start-title">앞으로 정말 미친 일이 벌어집니다</h1>
-    <p class="start-desc">AI의 가속도와 오픈소스 커뮤니티 WaytoAGI의 이야기.<br>한국어 여성 음성 해설과 함께 전시회 모드로 자동 순환 재생됩니다.</p>
-    <button class="start-primary" id="btn-start-fs" type="button">▶&nbsp; Start Fullscreen Auto-Loop (KR Voice)</button>
+    <p class="start-desc">Native Korean WebGL presentation with Korean female voiceover.<br>Move your mouse anywhere during playback to open the English control panel.</p>
+    <button class="start-primary" id="btn-start-fs" type="button">▶&nbsp; Start Fullscreen Auto-Loop</button>
     <button class="start-secondary" id="btn-start-win" type="button">Start in Window Mode</button>
-    <div class="start-meta">Space Pause/Resume · ← → Step · [ ] Prev/Next Chapter · 1–8 Jump · Q Show QR · M Mute · F Fullscreen</div>
+    <div class="start-meta">Direct click controls for Pause, Prev/Next Chapter, Jump to Any Chapter, Voice Mute &amp; QR Mode.</div>
   </div>
 </div>
 
-<div id="hint">Space Pause · ← → Step · [ ] Chapters · Q Show QR · F Fullscreen</div>
 <div id="notes" hidden><p></p><span></span></div>
-<div id="index" hidden>
-  <div class="idx-head">
-    <h4>Chapters · Click to Jump · ESC to Close</h4>
-    <div class="idx-actions">
-      <button id="idx-restart" class="idx-btn" type="button">↺ Restart from Ch. 01</button>
-      <button id="idx-qr" class="idx-btn" type="button">QR Screen (Join Us)</button>
-      <button id="idx-close" class="idx-btn" type="button">✕ Close</button>
-    </div>
-  </div>
-  <ol></ol>
-  <div class="idx-foot">Shortcuts: Space / P Pause &amp; Resume · ← / → Step · [ / ] Prev / Next Chapter · 1–8 Jump to Chapter · R Replay Voice · Q Show QR · M Mute · C Subtitles · F Fullscreen</div>
-</div>
 <div id="load">LOADING……</div>
 <script>
 const ASSET = { logoDark: "%%LOGO_EN_DARK%%", logoLight: "%%LOGO_EN_LIGHT%%", logoLightDark: "%%LOGO_EN_LIGHT_DARKICON%%", qr: "%%QR%%", loc: "%%LOC%%" };

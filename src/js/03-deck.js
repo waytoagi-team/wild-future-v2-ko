@@ -1,5 +1,5 @@
 /* ============================================================
-   放映：场景的生命周期、翻页、转场调度、讲稿与目录 + 展会自动循环、英文现场控制、暂停续播、章节直跳、防息屏
+   放映：场景的生命周期、翻页、转场调度、讲稿 + 展会自动循环、全英文悬停控制面板（8章节直点）、暂停续播、防息屏
    每个场景都是「时间的函数」：S.t 是进入后过去的秒数，
    S.since(b) 是第 b 步触发后过去的秒数。没有任何状态靠墙上时钟。
    ============================================================ */
@@ -10,12 +10,12 @@ const RT_A = RT({}), RT_B = RT({});
 const CHAPTER_EN = {
   cover:  'Wild Future',
   curve:  'The Curve',
-  double: '15 More Doublings',
+  double: '15 Doublings',
   climb:  'Four Forces',
   way:    'The Way',
   origin: 'One Page',
   crowd:  'Community',
-  lights: 'Join WaytoAGI',
+  lights: 'Join Us',
 };
 
 function scene(def) {
@@ -84,21 +84,22 @@ const BEAT_TIMING = {
 const Deck = (() => {
   let cur = null, idx = 0, tx = null, last = 0, started = false;
   const ui = {
-    notes: $('#notes'), index: $('#index'), bar: $('#bar'), hint: $('#hint'),
-    qrDock: $('#qr-dock'), sub: $('#sub'), ctrl: $('#ctrl'),
+    notes: $('#notes'), bar: $('#bar'), qrDock: $('#qr-dock'), sub: $('#sub'),
+    panel: $('#ctrl-panel'), chapRow: $('#chap-row'),
+    statusRow: $('#ctrl-status'), statusText: $('#ctrl-status-text'),
     startOverlay: $('#start-overlay'), unmuteBanner: $('#unmute-banner'),
-    pauseBadge: $('#pause-badge'),
-    btnPos: $('#btn-pos'), btnPrevCh: $('#btn-prev-ch'), btnPrev: $('#btn-prev'),
+    btnPrevCh: $('#btn-prev-ch'), btnPrev: $('#btn-prev'),
     btnAuto: $('#btn-auto'), btnNext: $('#btn-next'), btnNextCh: $('#btn-next-ch'),
-    btnRestart: $('#btn-restart'), btnQrJump: $('#btn-qr-jump'),
-    btnMute: $('#btn-mute'), btnSub: $('#btn-sub'), btnFs: $('#btn-fs'), btnIdx: $('#btn-idx'),
+    btnRestart: $('#btn-restart'), btnReplay: $('#btn-replay'),
+    btnMute: $('#btn-mute'), btnSub: $('#btn-sub'),
+    btnQrJump: $('#btn-qr-jump'), btnFs: $('#btn-fs'),
+    btnResumeInline: $('#btn-resume-inline'), idlePill: $('#idle-pill'),
   };
   let showNotes = false, showSub = true, hasStarted = false;
   let autoMode = false, muted = false, audioUnlocked = false, qrHoldMode = false;
   let pausedClipKey = null, wakeLock = null;
   let playToken = 0, leadTimer = 0, holdTimer = 0, safetyTimer = 0, cdInterval = 0, subInterval = 0;
 
-  /* 屏幕防休眠（Wake Lock API）：展会大屏全天不息屏 */
   async function requestWakeLock() {
     try {
       if ('wakeLock' in navigator && !wakeLock) {
@@ -108,7 +109,6 @@ const Deck = (() => {
     } catch (_) {}
   }
 
-  /* 按句子拆分长段讲解稿，随音频进度逐句展示，保持字幕永远只有 1~2 行、不遮挡主画面 */
   function splitSentences(text) {
     if (!text) return [''];
     const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
@@ -130,7 +130,6 @@ const Deck = (() => {
     if (ui.sub.textContent !== pick) ui.sub.textContent = pick;
   }
 
-  /* 单个持久化 Audio 实例 + 预加载实例，确保循环播放不丢失音频解锁状态 */
   const player = new Audio();
   player.preload = 'auto';
   const preloader = new Audio();
@@ -185,42 +184,73 @@ const Deck = (() => {
     return cur && (cur.id === 'way' || cur.id === 'origin' || cur.id === 'crowd' || (cur.id === 'climb' && cur.beat >= 5));
   }
 
+  function buildChapters() {
+    if (!ui.chapRow) return;
+    ui.chapRow.innerHTML = '';
+    SCENES.forEach((S, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chap';
+      btn.dataset.idx = String(i);
+      const num = String(i + 1).padStart(2, '0');
+      const en = CHAPTER_EN[S.id] || S.id;
+      btn.innerHTML = num + ' ' + en + '<span class="chap-step"></span>';
+      btn.onclick = () => { hasStarted = true; jumpChapter(i); };
+      ui.chapRow.appendChild(btn);
+    });
+  }
+
   function updateCtrlUI() {
     const overlayOpen = ui.startOverlay && !ui.startOverlay.classList.contains('off');
     document.body.classList.toggle('paused', hasStarted && !autoMode && !overlayOpen);
+    if (ui.panel) {
+      ui.panel.classList.toggle('off', !!overlayOpen);
+      ui.panel.classList.toggle('light', !!isLightScene());
+    }
     if (ui.btnAuto) {
-      ui.btnAuto.textContent = autoMode ? '⏸ Pause' : '▶ Play';
-      ui.btnAuto.classList.toggle('on', autoMode);
+      ui.btnAuto.textContent = autoMode ? '⏸ Pause' : '▶ Resume';
     }
     if (ui.btnMute) {
-      ui.btnMute.textContent = muted ? '🔇' : '🔊';
+      ui.btnMute.textContent = muted ? '🔇 Muted' : '🔊 Voice';
       ui.btnMute.classList.toggle('on', !muted);
+      ui.btnMute.classList.toggle('warn', muted);
     }
-    if (ui.btnSub) ui.btnSub.classList.toggle('on', showSub);
-    if (ui.btnQrJump) ui.btnQrJump.classList.toggle('on', qrHoldMode);
-    if (ui.btnPos && cur) {
-      const ch = String(idx + 1).padStart(2, '0') + '/' + String(SCENES.length).padStart(2, '0');
-      ui.btnPos.textContent = cur.beats > 1 ? ch + ' · ' + (cur.beat + 1) + '/' + cur.beats : ch;
+    if (ui.btnSub) {
+      ui.btnSub.textContent = showSub ? 'CC Sub' : 'CC Off';
+      ui.btnSub.classList.toggle('on', showSub);
     }
-    if (ui.pauseBadge) {
+    if (ui.btnQrJump) {
+      ui.btnQrJump.textContent = qrHoldMode ? '✓ QR Mode' : 'QR Mode';
+      ui.btnQrJump.classList.toggle('on', qrHoldMode);
+    }
+    if (ui.btnFs) {
+      ui.btnFs.textContent = document.fullscreenElement ? '⛶ Exit' : '⛶ Full';
+    }
+    if (ui.idlePill) {
+      ui.idlePill.classList.toggle('light', !!isLightScene());
+      ui.idlePill.textContent = qrHoldMode ? 'QR Mode · Click to Resume' : '⏸ Paused · Click to Resume';
+    }
+    if (ui.statusRow && ui.statusText) {
       const showPause = hasStarted && !autoMode && !overlayOpen;
-      ui.pauseBadge.hidden = !showPause;
-      ui.pauseBadge.classList.toggle('light', !!isLightScene());
-      ui.pauseBadge.textContent = qrHoldMode
-        ? 'QR MODE · Click to Resume Loop'
-        : '⏸ PAUSED · Click to Resume';
+      ui.statusRow.hidden = !showPause;
+      if (showPause) {
+        const chLabel = cur ? (String(idx + 1).padStart(2, '0') + ' ' + (CHAPTER_EN[cur.id] || cur.id) + (cur.beats > 1 ? ' (Step ' + (cur.beat + 1) + '/' + cur.beats + ')' : '')) : '';
+        ui.statusText.textContent = qrHoldMode
+          ? 'QR Hold Mode — Fullscreen QR stays visible for visitors to scan'
+          : '⏸ Paused at ' + chLabel + ' — Click Resume or pick any chapter above';
+      }
+    }
+    if (ui.chapRow && cur) {
+      ui.chapRow.querySelectorAll('button.chap').forEach((btn, i) => {
+        const active = i === idx;
+        btn.classList.toggle('cur', active);
+        const sp = btn.querySelector('.chap-step');
+        if (sp) sp.textContent = active && cur.beats > 1 ? ' · ' + (cur.beat + 1) + '/' + cur.beats : '';
+      });
     }
     if (ui.sub) {
       const hasNote = cur && cur.def.notes && cur.def.notes[Math.min(cur.beat, cur.def.notes.length - 1)];
       ui.sub.classList.toggle('off', !showSub || !hasNote || overlayOpen || qrHoldMode);
-    }
-    /* 更新目录里的高亮状态 */
-    if (ui.index) {
-      ui.index.querySelectorAll('li').forEach((li, i) => {
-        li.classList.toggle('cur', i === idx);
-        const tag = li.querySelector('.idx-tag');
-        if (tag) tag.hidden = i !== idx;
-      });
     }
   }
 
@@ -246,7 +276,6 @@ const Deck = (() => {
       const waitMin = canResume ? 0 : Math.max(0, cfg.min - elapsed);
       const totalHold = waitMin + cfg.hold;
 
-      /* 结尾页 lights-1：播完语音后静停 15 秒，底部字幕温柔倒计时提示扫码 */
       if (S.id === 'lights' && b === S.beats - 1 && cfg.hold >= 5) {
         const endAt = performance.now() + totalHold * 1000;
         const tick = () => {
@@ -292,9 +321,7 @@ const Deck = (() => {
       player.muted = false;
       player.volume = 1.0;
       player.playbackRate = 1.05;
-      if (!canResume) {
-        player.src = clipUrl(S, b);
-      }
+      if (!canResume) player.src = clipUrl(S, b);
       pausedClipKey = null;
       player.onloadedmetadata = () => {
         if (tok === playToken && isFinite(player.duration) && player.duration > 0) {
@@ -408,7 +435,6 @@ const Deck = (() => {
       ui.qrDock.classList.toggle('light', isLight);
       ui.qrDock.classList.toggle('off', isEndingBigQR);
     }
-    if (ui.ctrl) ui.ctrl.classList.toggle('light', isLight);
     if (ui.sub) {
       setSyncedSub(noteText, 0);
       ui.sub.classList.toggle('light', isLight);
@@ -416,7 +442,6 @@ const Deck = (() => {
     updateCtrlUI();
   }
 
-  /* 跳到第 i 个场景。how: 'next' / 'loop' 带转场从头进，'restart' 从头播动画，其余直接落在稳定状态 */
   function go(i, beat, how, immediateAudio) {
     i = ((i % SCENES.length) + SCENES.length) % SCENES.length;
     const S = SCENES[i], from = cur;
@@ -449,22 +474,15 @@ const Deck = (() => {
     if (tx) { tx = null; }
     qrHoldMode = false;
     if (cur.beat > 0) { cur.setBeat(cur.beat - 1); sync(); if (autoMode) scheduleCurrentBeat(true, false); else stopAudio(false); }
-    else go(idx > 0 ? idx - 1 : SCENES.length - 1, SCENES[idx > 0 ? idx - 1 : SCENES.length - 1].beats - 1, 'jump', true);
+    else {
+      const pi = idx > 0 ? idx - 1 : SCENES.length - 1;
+      go(pi, SCENES[pi].beats - 1, 'jump', true);
+    }
   }
-  function prevChapter() {
-    qrHoldMode = false;
-    go(idx - 1, 0, 'restart', true);
-  }
-  function nextChapter() {
-    qrHoldMode = false;
-    go(idx + 1, 0, 'next', true);
-  }
-  function jumpChapter(i) {
-    qrHoldMode = false;
-    go(i, 0, 'restart', true);
-  }
+  function prevChapter() { qrHoldMode = false; go(idx - 1, 0, 'restart', true); }
+  function nextChapter() { qrHoldMode = false; go(idx + 1, 0, 'next', true); }
+  function jumpChapter(i) { qrHoldMode = false; go(i, 0, 'restart', true); }
   function showQrHold() {
-    /* 展会一键接待模式：秒跳结尾超大二维码页并暂停，方便现场观众从容扫码 */
     qrHoldMode = true;
     autoMode = false;
     stopAudio(false);
@@ -476,7 +494,6 @@ const Deck = (() => {
     qrHoldMode = false;
     muted = false;
     if (!autoMode) {
-      /* 即使在手动暂停模式下，按 R 也可单独重播本步语音 */
       stopAudio(false);
       player.muted = false;
       player.volume = 1.0;
@@ -498,7 +515,6 @@ const Deck = (() => {
     hasStarted = true;
     qrHoldMode = false;
     if (ui.startOverlay) ui.startOverlay.classList.add('off');
-    if (ui.hint) ui.hint.classList.add('off');
     if (ui.unmuteBanner) ui.unmuteBanner.hidden = true;
     if (wantFullscreen) toggleFullscreen();
     requestWakeLock();
@@ -516,7 +532,6 @@ const Deck = (() => {
       updateCtrlUI();
       scheduleCurrentBeat(true, true);
     } else {
-      /* 真正暂停：保留音频当前播放位置，下次点 Play 无缝续播 */
       if (cur && player.src && !player.ended && player.currentTime > 0) {
         pausedClipKey = clipKey(cur, cur.beat);
         stopAudio(true);
@@ -537,18 +552,6 @@ const Deck = (() => {
       scheduleCurrentBeat(true, false);
     }
   }
-  function buildIndex() {
-    const ol = ui.index.querySelector('ol'); ol.innerHTML = '';
-    SCENES.forEach((S, i) => {
-      const li = document.createElement('li');
-      const en = CHAPTER_EN[S.id] || S.title;
-      li.innerHTML = '<span class="idx-num">' + String(i + 1).padStart(2, '0') + '</span>'
-        + '<span class="idx-body"><span class="idx-en">' + en + ' <span class="idx-tag" hidden>Playing</span></span>'
-        + '<span class="idx-ko">' + S.title + '</span></span>';
-      li.onclick = () => { hasStarted = true; jumpChapter(i); toggle(ui.index, false); };
-      ol.appendChild(li);
-    });
-  }
   function key(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
@@ -556,7 +559,6 @@ const Deck = (() => {
       if (k === 'Enter' || k === ' ') { startExhibition(false); e.preventDefault(); }
       return;
     }
-    if (!ui.index.hidden && k !== 'Escape' && k !== 'o' && k !== 'O') return;
     if (k === ' ' || k === 'p' || k === 'P' || k === 'a' || k === 'A') { setAutoMode(!autoMode); e.preventDefault(); }
     else if ((k === 'ArrowRight' && e.shiftKey) || k === ']') { nextChapter(); e.preventDefault(); }
     else if ((k === 'ArrowLeft' && e.shiftKey) || k === '[') { prevChapter(); e.preventDefault(); }
@@ -564,14 +566,12 @@ const Deck = (() => {
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp' || k === 'Backspace') { prev(); e.preventDefault(); }
     else if (k === 'Home') { jumpChapter(0); e.preventDefault(); }
     else if (k === 'End') { jumpChapter(SCENES.length - 1); e.preventDefault(); }
-    else if (k === 'q' || k === 'Q') { showQrHold(); e.preventDefault(); }
+    else if (k === 'q' || k === 'Q') { qrHoldMode ? setAutoMode(true) : showQrHold(); e.preventDefault(); }
     else if (k === 'r' || k === 'R') { replayCurrentVoice(); e.preventDefault(); }
     else if (k === 'f' || k === 'F') toggleFullscreen();
     else if (k === 'm' || k === 'M') setMuted(!muted);
     else if (k === 'c' || k === 'C') { showSub = !showSub; updateCtrlUI(); }
     else if (k === 'n' || k === 'N') { showNotes = !showNotes; toggle(ui.notes, showNotes); }
-    else if (k === 'o' || k === 'O') toggle(ui.index);
-    else if (k === 'Escape') { toggle(ui.index, false); }
     else if (/^[1-8]$/.test(k)) { jumpChapter(parseInt(k, 10) - 1); }
   }
   function start() {
@@ -581,40 +581,35 @@ const Deck = (() => {
     const sl = $('#start-logo');
     if (sl && ASSET.logoDark) sl.src = ASSET.logoDark;
     for (const S of SCENES) { if (S.def.init) S.def.init(S); }
-    buildIndex();
+    buildChapters();
     const params = new URLSearchParams(location.search);
     const m = /^#(\d+)(?:\.(\d+))?/.exec(location.hash);
     go(m ? parseInt(m[1], 10) - 1 : 0, m && m[2] ? parseInt(m[2], 10) : 0, m ? 'jump' : 'first');
     if (!m) cur.enter(false, 0);
 
-    /* 启动入口与英文控制栏事件 */
     const bFs = $('#btn-start-fs'), bWin = $('#btn-start-win');
     if (bFs) bFs.onclick = () => startExhibition(true);
     if (bWin) bWin.onclick = () => startExhibition(false);
-    if (ui.btnPos) ui.btnPos.onclick = () => toggle(ui.index);
     if (ui.btnPrevCh) ui.btnPrevCh.onclick = () => { hasStarted = true; prevChapter(); };
     if (ui.btnPrev) ui.btnPrev.onclick = () => { hasStarted = true; prev(); };
     if (ui.btnAuto) ui.btnAuto.onclick = () => setAutoMode(!autoMode);
     if (ui.btnNext) ui.btnNext.onclick = () => { hasStarted = true; next(); };
     if (ui.btnNextCh) ui.btnNextCh.onclick = () => { hasStarted = true; nextChapter(); };
     if (ui.btnRestart) ui.btnRestart.onclick = () => { hasStarted = true; jumpChapter(0); };
-    if (ui.btnIdx) ui.btnIdx.onclick = () => toggle(ui.index);
-    if (ui.btnQrJump) ui.btnQrJump.onclick = () => { hasStarted = true; qrHoldMode ? setAutoMode(true) : showQrHold(); };
+    if (ui.btnReplay) ui.btnReplay.onclick = () => { hasStarted = true; replayCurrentVoice(); };
     if (ui.btnMute) ui.btnMute.onclick = () => setMuted(!muted);
     if (ui.btnSub) ui.btnSub.onclick = () => { showSub = !showSub; updateCtrlUI(); };
+    if (ui.btnQrJump) ui.btnQrJump.onclick = () => { hasStarted = true; qrHoldMode ? setAutoMode(true) : showQrHold(); };
     if (ui.btnFs) ui.btnFs.onclick = () => toggleFullscreen();
-    if (ui.pauseBadge) ui.pauseBadge.onclick = () => setAutoMode(true);
+    if (ui.btnResumeInline) ui.btnResumeInline.onclick = () => setAutoMode(true);
+    if (ui.idlePill) ui.idlePill.onclick = () => setAutoMode(true);
     if (ui.unmuteBanner) ui.unmuteBanner.onclick = () => setMuted(false);
 
-    const idxRestart = $('#idx-restart'), idxQr = $('#idx-qr'), idxClose = $('#idx-close');
-    if (idxRestart) idxRestart.onclick = () => { hasStarted = true; toggle(ui.index, false); jumpChapter(0); };
-    if (idxQr) idxQr.onclick = () => { hasStarted = true; toggle(ui.index, false); showQrHold(); };
-    if (idxClose) idxClose.onclick = () => toggle(ui.index, false);
+    document.addEventListener('fullscreenchange', updateCtrlUI);
 
     if (params.get('autostart') === '1' || params.get('kiosk') === '1') {
       hasStarted = true;
       if (ui.startOverlay) ui.startOverlay.classList.add('off');
-      if (ui.hint) ui.hint.classList.add('off');
       requestWakeLock();
       autoMode = true;
       muted = false;
@@ -628,7 +623,7 @@ const Deck = (() => {
 
     addEventListener('keydown', key);
     let idle = 0;
-    const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2500); };
+    const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2800); };
     addEventListener('mousemove', wake);
     addEventListener('touchstart', wake, { passive: true });
     wake();
@@ -642,7 +637,6 @@ const Deck = (() => {
     cv.addEventListener('touchend', (e) => { if (tx0 == null) return; const dx = e.changedTouches[0].clientX - tx0; tx0 = null; if (dx < -40) next(); else if (dx > 40) prev(); }, { passive: true });
     addEventListener('hashchange', () => { const q = /^#(\d+)(?:\.(\d+))?/.exec(location.hash); if (q) { const i = parseInt(q[1], 10) - 1, b = q[2] ? parseInt(q[2], 10) : 0; if (i !== idx || b !== cur.beat) go(i, b); } });
     $('#load').remove();
-    setTimeout(() => ui.hint.classList.add('off'), 5000);
     started = true; last = performance.now(); requestAnimationFrame(loop);
   }
   function advance(sec) { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) step(1 / 60); render(); return info(); }
